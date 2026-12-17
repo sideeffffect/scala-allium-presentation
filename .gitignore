@@ -3,3 +3,6 @@
 .metals/
 .vscode/
 out/
+
+# the global gitignore ignores demos/
+!demos/
