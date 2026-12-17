@@ -89,9 +89,9 @@ These are the main building blocks.
 
 Entities describe the things of the domain: their fields, and their lifecycle. Rules have a trigger, preconditions, and outcomes. Invariants must hold after every change of state.
 
-Config holds named parameters with defaults. A surface says how the outside world reaches the domain, without naming the technology. A contract gives typed signatures that an implementation must keep.
+Config holds named parameters with defaults. A surface says how the outside world reaches the domain, without naming the technology.
 
-And you can say what is not specified yet, with deferred items and open questions.
+And an open question says what is not decided yet. The check command lists every open question, so none is forgotten.
 
 <!-- slide: 12 chapter="3. Working with Allium" -->
 Part three. Working with Allium.
@@ -115,7 +115,7 @@ It is iterative, not waterfall: one rule at a time. You stop when a fresh sessio
 <!-- slide: 15 -->
 Why does this work? Because the LLM talks back.
 
-Chris Jenkins put it like this on Developer Voices: he thought Allium was a language to drive the LLM. But really, it is a language that helps the LLM pin down its own thoughts, before it talks to us.
+Kris Jenkins put it like this on Developer Voices: he thought Allium was a language to drive the LLM. But really, it is a language that helps the LLM pin down its own thoughts, before it talks to us.
 
 Elicit asks sharp questions, like: when you said customer, what did you mean? Distill points at hot spots, where the code is much more complicated than the spec that describes it. And allium analyse finds rules that conflict.
 
@@ -160,17 +160,10 @@ One for the fields of the entity. One for each rule that succeeds. One for each 
 
 Each obligation has a stable id. That list is what the tests owe the spec. We commit the spec.
 
-<!-- slide: 18 -->
-Here is the same plan, printed by the first example in the repository, through Scala Allium.
-
-Each rule must succeed. Each requires clause must be able to reject. Each invariant must hold. Larger specs also give obligations for transitions, temporal triggers, surfaces, and config defaults.
-
-And every obligation has a stable id.
-
-<!-- slide: 19 chapter="4. The gap scala-allium closes" -->
+<!-- slide: 18 chapter="4. The gap scala-allium closes" -->
 Part four. The gap that Scala Allium closes.
 
-<!-- slide: 20 -->
+<!-- slide: 19 -->
 The obligations are only a to-do list. Allium plan tells you which tests must exist. Then what?
 
 Propagate writes the tests, once. Next week, someone adds a precondition: a new obligation, with no test. An agent fixes a red build by deleting a test: an obligation without a test. A scenario is marked as work in progress, and skipped forever: it covers nothing.
@@ -179,7 +172,7 @@ Nothing fails. The spec and the tests drift apart in silence. It is the same pro
 
 We need the build to enforce the plan, on every commit.
 
-<!-- slide: 21 -->
+<!-- slide: 20 -->
 That is what Scala Allium does. It is a test that fails when an obligation of allium plan has no test that covers it.
 
 Your tests name the obligation they cover with the tag obligation, colon, and the id. The gate runs the real allium tool, pinned by its checksum, and reads the tags.
@@ -188,7 +181,7 @@ Each obligation ends in exactly one status. Covered: a test that runs carries it
 
 And missing: none of the above. Then the build fails.
 
-<!-- slide: 22 -->
+<!-- slide: 21 -->
 Here is the whole idea in one picture.
 
 The specs go through allium plan, and become obligations. The tagged tests become markers. The data files give the exceptions, each with a reason.
@@ -197,10 +190,10 @@ The gate puts the three together. If every obligation is accounted for, the buil
 
 The library works with Scala 2.13 and Scala 3, and it is on Maven Central.
 
-<!-- slide: 23 chapter="Live demo 2: capture" -->
+<!-- slide: 22 chapter="Live demo 2: capture" -->
 The second demo. We capture the spec in tests with Scala Allium.
 
-<!-- slide: 24 -->
+<!-- slide: 23 -->
 We add the gate, and the build goes red, because every obligation is missing.
 
 Then the AI writes tagged tests. We register them, and mark one obligation as out of scope. The build goes green.
@@ -255,6 +248,8 @@ The diff shows a new config value, and a new requires clause on Ship.
 
 Look closely: the new clause comes before the stock check. So the stock check is now clause three, and the gate asks for rule failure, Ship, three. The ids of failure obligations are numbered by clause.
 
+And notice what did not happen: the old tag Ship two still exists, so it now counts for the new clause. The gate cannot see that. Review has to.
+
 Nobody changed a test, and the build is red. The spec says something new, and the gate knows exactly which tests are owed.
 
 <!-- demo: d2-fix -->
@@ -267,21 +262,21 @@ Green again. Claude implemented the limit, tested the new clause and the config 
 
 The spec, the code, and the tests: the AI changed two of them, and the third one held. That is the stool with three legs.
 
-<!-- slide: 37 chapter="Gherkin and invariants" -->
+<!-- slide: 36 chapter="Gherkin and invariants" -->
 The demo used munit tags. Scala Allium also reads Gherkin.
 
 A scenario carries the tag at obligation, colon, id, and states the claim in words, right next to the rule it covers.
 
 Cucumber runs the scenarios, and the gate reads the tags from the feature files. The third example in the repository does exactly this.
 
-<!-- slide: 38 -->
+<!-- slide: 37 -->
 Invariants need more than one example. Non Negative Stock must hold after every rule, in any order.
 
 The Scala Check module gives you Invariant Property. It generates random sequences of operations, each one from the current state, and checks the invariant after every step.
 
 Forget the stock check in ship, and it finds a short sequence that breaks the invariant, and tells you which step did it.
 
-<!-- slide: 25 chapter="5. Lessons from production" -->
+<!-- slide: 24 chapter="5. Lessons from production" -->
 Here are some lessons from a production service: an OAuth authorization server, specified and tested this way, with a dozen specs, and hundreds of obligations.
 
 Write one spec per feature increment. A later spec can supersede the rules of an older one.
@@ -292,22 +287,17 @@ See it red first: a new scenario must fail before the code changes, or it tests 
 
 Never narrow a guarantee to match the code. Write an open question instead.
 
-Failure obligations are numbered by clause. So inserting a requires clause renumbers them, and the gate catches the stale tags.
+Failure obligations are numbered by clause. Inserting a requires clause renumbers them. The gate asks for the new number. But the old tag now points at a different clause, and only review notices that.
 
-<!-- slide: 26 -->
-The rules for the agent live in the repository, in an agents file, next to the specs.
+And the rules for the agent live in the repository, in an agents file: change the spec first, see the new scenario fail, then change the code.
 
-To change behaviour, change the spec first, with tend. List the new obligations, write a scenario for each one, and see it fail. Make it pass. Then check for drift with weed. And an AI reviewer asks: does each scenario really fail on exactly its clause?
-
-The gate checks the mechanical part: every obligation has a running test. Review checks what the gate cannot: that the test really tests the obligation.
-
-<!-- slide: 27 chapter="Wrapping up" -->
+<!-- slide: 25 chapter="Wrapping up" -->
 Let's wrap up.
 
-<!-- slide: 28 -->
+<!-- slide: 26 -->
 There are trade-offs.
 
-The gate checks that a test exists, not that it is good. A tagged test can be weak. So pair the gate with review, with mutation testing, or with witness.
+The gate checks that a test exists, not that it is good. A tagged test can be weak. Review, mutation testing, or witness check that it tests the right thing.
 
 The obligations are only as good as the spec. A wrong spec gives wrong tests, consistently.
 
@@ -317,7 +307,7 @@ The tool moves fast. So Scala Allium pins the releases and their checksums, and 
 
 In return, the spec, the code, and the tests stay three separate legs. And the build tells you the moment one of them is missing.
 
-<!-- slide: 29 -->
+<!-- slide: 27 -->
 Five takeaways.
 
 Specify intent, not implementation, in a language precise enough to argue with.
@@ -334,7 +324,7 @@ To try it, clone the repository of this talk, and run the tests of example two. 
 
 Velocity through clarity.
 
-<!-- slide: 30 -->
+<!-- slide: 28 -->
 Thank you.
 
 The links to Allium, to Scala Allium, and to this talk with all its runnable examples are on the slide.

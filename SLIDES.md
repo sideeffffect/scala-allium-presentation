@@ -44,7 +44,6 @@ style: |
 `github.com/Chili-Piper/scala-allium` · examples in `github.com/sideeffffect/scala-allium-presentation`
 
 ---
-
 ## Your agent can make the build green by deleting a test
 
 ```text
@@ -60,7 +59,6 @@ The build is green. Did the code get better? **Nothing in the build can tell.**
 > and make the build fail when the spec says something that no test checks.
 
 ---
-
 ## Five parts and two live demos in 30 minutes
 
 | | | min |
@@ -69,21 +67,19 @@ The build is green. Did the code get better? **Nothing in the build can tell.**
 | 2 | **Allium** — a behavioural specification language | 4 |
 | 3 | **Working with Allium** — the CLI, the skills, the loop | 3 |
 | ▶ | **Live demo 1** — specify a warehouse with Allium | 6 |
-| 4 | **The gap** — and the scala-allium obligation gate | 4 |
-| ▶ | **Live demo 2** — capture the spec in tests with scala-allium | 8 |
+| 4 | **The gap** — and the scala-allium obligation gate | 3 |
+| ▶ | **Live demo 2** — capture the spec in tests with scala-allium | 9 |
 | 5 | Lessons from production, wrapping up | 2 |
 
 Demo scripts: `demos/` · all code on the slides runs: `examples/`
 
 ---
-
 <!-- _class: section-break -->
 
 # Part 1
 ## The problem
 
 ---
-
 ## AI changes the economics of one activity
 
 Programming has always had three hard problems (Dave Farley):
@@ -102,8 +98,7 @@ If anything, it makes each of them worse:
 > *Verification is the bottleneck now.*
 
 ---
-
-## Two tempting answers that don't work
+## AI-written tests and Markdown specs cannot fail the build
 
 **"Let the AI write the tests too."**
 A test generated from the code can only confirm that the code does what it already does.
@@ -118,8 +113,7 @@ Nothing fails when the code ignores the prose. Nothing goes red.
 And LLMs tend to change **code and tests together** — no fixed point.
 
 ---
-
-## What we want instead
+## Spec, code and tests: change any two, the third holds
 
 A statement of intent that is
 
@@ -131,17 +125,14 @@ A statement of intent that is
 > isn't duplication… it's providing the kind of resilience that you get from also
 > having tests. It's a bit like three legs of a stool."* — Henry Garner (JUXT)
 
-Spec · code · tests: change any two, the third is the fixed point.
 
 ---
-
 <!-- _class: section-break -->
 
 # Part 2
 ## What is Allium?
 
 ---
-
 ## Allium is a spec language that humans read and the LLM writes
 
 > **A behavioural specification language for communicating intent** — by JUXT
@@ -154,7 +145,6 @@ Spec · code · tests: change any two, the third is the fixed point.
 *"may produce tears during the peeling, but never at the table"*</span>
 
 ---
-
 ## A whole spec fits on one slide: a tiny warehouse
 
 <div class="columns">
@@ -180,7 +170,7 @@ rule Deliver {
 rule Ship {
     when: Shipped(product, quantity)
     requires: quantity > 0
-    requires: product.stock >= quantity
+    requires: product.stock >= quantity  -- !
     ensures: product.stock =
         product.stock - quantity
 }
@@ -196,7 +186,6 @@ invariant NonNegativeStock {
 <span class="small">`examples/*/specs/001-stock.allium`, reformatted — no HTTP, no tables, no classes. Only behaviour.</span>
 
 ---
-
 ## Six constructs carry most specs
 
 | Construct | What it says |
@@ -211,14 +200,12 @@ invariant NonNegativeStock {
 <span class="small">Also: temporal triggers (`x.expires_at <= now`), `contract`, `actor`, `given`, `deferred`.</span>
 
 ---
-
 <!-- _class: section-break -->
 
 # Part 3
 ## Working with Allium
 
 ---
-
 ## A CLI checks the spec; skills let Claude write it
 
 **CLI** (`allium-tools`, Rust; `brew install allium` / `cargo install allium-cli`)
@@ -236,7 +223,6 @@ invariant NonNegativeStock {
 `/propagate` spec → tests · `/weed` find spec ↔ code drift · `/witness` verify convergence
 
 ---
-
 ## Spec first or code first: both end in the same loop
 
 ```mermaid
@@ -251,11 +237,10 @@ flowchart LR
 Iterative, not waterfall: one rule at a time. Ask again in a fresh session until *"nothing more to do"*.
 
 ---
-
 ## The spec makes the LLM talk back
 
 > *"…it's a language to help the LLM pin down its own thoughts
-> ready for when it talks to us."* — Chris Jenkins, Developer Voices
+> ready for when it talks to us."* — Kris Jenkins, Developer Voices
 
 - `/elicit` asks: *"When you said customer, did you mean account?"*
 - `/distill` asks: *"why is this code so complicated for such a short spec?"*
@@ -264,17 +249,17 @@ Iterative, not waterfall: one rule at a time. Ask again in a fresh session until
 The spec is the **fixed point** that stops the whack-a-mole doom loop.
 
 ---
-
 <!-- _class: section-break -->
 
 # ▶ Live demo 1
 ## Specify a tiny warehouse with Allium
 
 ---
-
 ## Demo 1: Claude writes the spec, the CLI keeps it honest
 
-Claude Code + the Allium plugin, in an empty project (`demos/start`)
+**Goal: from one conversation to a checked spec and 7 obligations with stable ids.**
+
+Claude Code + the Allium plugin, in a small Scala project (`demos/start`)
 
 1. `/allium:elicit` — *"I want an Allium spec for a tiny warehouse…"*
    - answer its questions: stock, deliveries, shipments, positive quantities, never negative
@@ -285,7 +270,139 @@ Claude Code + the Allium plugin, in an empty project (`demos/start`)
 <span class="small">Script: `demos/1-specify.md`. The AI writes a different spec each time — that's fine.</span>
 
 ---
+<!-- _class: section-break -->
 
+# Part 4
+## The gap scala-allium closes
+
+---
+## Obligations are only a to-do list
+
+`allium plan` tells you *which* tests must exist. Then what?
+
+- `/propagate` writes them — once
+- next week someone adds a `requires:` clause → a new obligation, no test
+- an agent "fixes" a red build by deleting a test → an obligation, no test
+- a scenario gets `@wip` and is skipped forever → it covers nothing
+
+Nothing **fails**. The spec and the tests drift apart silently —
+the same problem as the Markdown spec, one level down.
+
+> We need the plan to be **enforced by the build**, on every commit.
+
+---
+## scala-allium: an obligation with no test fails the build
+
+> **The gate is a test.** It runs `allium plan` (a pinned, checksummed CLI) and reads the tags `obligation:<id>` on your tests — the *markers*.
+
+| Status | Means |
+|---|---|
+| **covered** | a test that *runs* carries `obligation:<id>` |
+| **out of scope** | listed in `out-of-scope.json`, with a reason |
+| **superseded** | replaced by a rule in a later spec (`002-…` replaces part of `001-…`) |
+| **pending** | a known gap — reported, not fatal; the list only shrinks |
+| **missing** | none of the above → **the build fails** |
+
+---
+## Every obligation is accounted for, or the build is red
+
+```mermaid
+flowchart LR
+  specs["specs/*.allium"] -->|"allium plan"| O["obligations"]
+  tests["tests tagged<br/>obligation:id"] --> M["markers"]
+  data["specs/plan/*.json"] --> X["exceptions"]
+  O --> G{"gate"}
+  M --> G
+  X --> G
+  G -->|"all accounted for"| ok["GREEN"]
+  G -->|"missing"| red["RED"]
+```
+
+Scala 2.13 and 3 · published on Maven Central as `com.chilipiper::allium-*` (0.1.1)
+
+---
+<!-- _class: section-break -->
+
+# ▶ Live demo 2
+## Capture the spec in tests with scala-allium
+
+---
+## Demo 2: red, green, red, green — the build holds the spec
+
+**Goal: the build stays red until every obligation has a running test.**
+
+1. add the gate — `ObligationGateSuite.test.scala`, 25 lines → **red**: every obligation missing
+2. `/allium:propagate` — the AI writes munit tests tagged `obligation:<id>`
+3. register the suites, mark `entity-fields` out of scope → **green**
+4. delete a test → **red**, the message names the obligation and its clause
+5. `/allium:tend` — *"a shipment may not exceed a configurable maximum"* → **red**: 2 new obligations
+6. *"make the gate green"* → the AI implements and tests → **green**
+
+<span class="small">Script: `demos/2-capture.md`. If the demo fails: the backup slides show the code of each step.</span>
+
+---
+## In production, the spec wins over the docs and the code
+
+An OAuth authorization server: a dozen specs, hundreds of obligations.
+
+- **One spec per increment** — `001-…`, `002-…`; a later spec *supersedes* rules
+- **Spec > prose docs > code.** Fix the spec first; the rest is derived
+- **Red first** — a new scenario must fail before the code changes
+- **Never narrow a guarantee to match the code** — write an `open question`
+- **`rule-failure.R.N` renumbers** when a clause is inserted — the gate asks for the new N; only review sees an old tag on the wrong clause
+- **The agent's rules live in `AGENTS.md`**: spec first, see it red, then code
+
+---
+<!-- _class: section-break -->
+
+# Wrapping up
+
+---
+## The gate checks that tests exist, not that they are good
+
+- **A tagged test can be weak** — the gate checks that a test exists; review, mutation testing or `/witness` check that it tests the right thing
+- **Obligations are as good as the spec** — wrong spec, consistently wrong tests
+- **The LLM checks Allium's meaning**, not a compiler — the CLI checks structure
+- **The CLI moves fast** (3.x) — scala-allium pins it; upgrading is a version bump
+
+What you get: spec, code and tests stay **three separate legs** —
+and the build tells you the moment one is missing.
+
+---
+## Takeaways: intent in a spec, obligations in the build
+
+1. Specify **intent**, not implementation — precise enough to argue with
+2. The LLM drafts the spec and the tests — **you** approve them
+3. `allium plan` turns the spec into **obligations** with stable ids
+4. **scala-allium** fails the build when an obligation has no test
+5. Every exception is explicit, with a reason
+
+**Try it** — `git clone https://github.com/sideeffffect/scala-allium-presentation`
+then `cd examples/02-munit-gate && scala-cli test .`
+
+> *Velocity through clarity.*
+
+---
+<!-- _class: title -->
+
+# Thank you
+
+**Allium** — `juxt.github.io/allium` · `allium-lang.org`
+**scala-allium** — `github.com/Chili-Piper/scala-allium`
+**This talk + runnable examples** — `github.com/sideeffffect/scala-allium-presentation`
+
+<br>
+
+<span class="small">References: Developer Voices, *"What's Worth Knowing In AI Right Now?"* with Henry Garner ·
+Dave Farley, *"The Industry Is Catching Up: The Only Way to Generate AI Code That Works"*</span>
+
+---
+<!-- _class: section-break -->
+
+# Backup slides
+## The demo steps, with the code from `examples/`
+
+---
 ## `allium plan`: what the spec obliges us to test
 
 ```text
@@ -306,174 +423,6 @@ each invariant holds; each transition edge, temporal trigger, surface, config de
 Every obligation has a **stable id**.
 
 ---
-
-<!-- _class: section-break -->
-
-# Part 4
-## The gap scala-allium closes
-
----
-
-## Obligations are only a to-do list
-
-`allium plan` tells you *which* tests must exist. Then what?
-
-- `/propagate` writes them — once
-- next week someone adds a `requires:` clause → a new obligation, no test
-- an agent "fixes" a red build by deleting a test → an obligation, no test
-- a scenario gets `@wip` and is skipped forever → it covers nothing
-
-Nothing **fails**. The spec and the tests drift apart silently —
-the same problem as the Markdown spec, one level down.
-
-> We need the plan to be **enforced by the build**, on every commit.
-
----
-
-## scala-allium: an obligation with no test fails the build
-
-> **The gate is a test.** It runs `allium plan` (pinned CLI) and reads the tags `obligation:<id>` on your tests.
-
-| Status | Means |
-|---|---|
-| **covered** | a test that *runs* carries `obligation:<id>` |
-| **out of scope** | listed in `out-of-scope.json`, with a reason |
-| **superseded** | replaced by a rule of a later spec |
-| **pending** | a known gap — reported, not fatal; the list only shrinks |
-| **missing** | none of the above → **the build fails** |
-
----
-
-## Every obligation is accounted for, or the build is red
-
-```mermaid
-flowchart LR
-  specs["specs/*.allium"] -->|"allium plan"| O["obligations"]
-  tests["tests tagged<br/>obligation:id"] --> M["markers"]
-  data["specs/plan/*.json"] --> X["exceptions"]
-  O --> G{"gate"}
-  M --> G
-  X --> G
-  G -->|"all accounted for"| ok["GREEN"]
-  G -->|"missing"| red["RED"]
-```
-
-Scala 2.13 and 3 · published on Maven Central as `com.chilipiper::allium-*` (0.1.1)
-
----
-
-<!-- _class: section-break -->
-
-# ▶ Live demo 2
-## Capture the spec in tests with scala-allium
-
----
-
-## Demo 2: red, green, red, green — the build holds the spec
-
-1. add the gate — `ObligationGateSuite.test.scala`, 25 lines → **red**: every obligation missing
-2. `/allium:propagate` — the AI writes munit tests tagged `obligation:<id>`
-3. register the suites, mark `entity-fields` out of scope → **green**
-4. delete a test → **red**, the message names the obligation and its clause
-5. `/allium:tend` — *"a shipment may not exceed a configurable maximum"* → **red**: 2 new obligations
-6. *"make the gate green"* → the AI implements and tests → **green**
-
-<span class="small">Script: `demos/2-capture.md`. If the demo fails: the backup slides show the same steps.</span>
-
----
-
-## In production, the spec wins over the docs and the code
-
-An OAuth authorization server: a dozen specs, hundreds of obligations.
-
-- **One spec per increment** — `001-…`, `002-…`; a later spec *supersedes* rules
-- **Spec > prose docs > code.** Fix the spec first; the rest is derived
-- **Red first** — a new scenario must fail before the code changes
-- **Never narrow a guarantee to match the code** — write an `open question`
-- **`rule-failure.R.N` renumbers** when a clause is inserted: a rename the gate catches
-
----
-
-## The agent's workflow is written in the repo
-
-`AGENTS.md` / `CLAUDE.md` next to the specs and the features:
-
-| Step | Who |
-|---|---|
-| change behaviour: spec first | `/allium:tend` |
-| list the new obligations, write a scenario per id, see it **fail** | `allium plan`, the gate |
-| make it pass | `/allium:weed` in *update code* mode |
-| confirm no drift | `/allium:weed` in *check* mode |
-| does each scenario really fail **exactly** clause N? | an AI reviewer, blocking comments |
-
-The gate checks that a test exists; review checks that it tests the right thing.
-
-```mermaid
-flowchart LR
-  A["edit spec<br/>(/tend)"] --> B["allium plan<br/>new obligation"]
-  B --> C["gate: missing"]
-  C --> D["write scenario<br/>RED"]
-  D --> E["implement<br/>GREEN"]
-  E --> F["/weed"]
-```
-
----
-
-<!-- _class: section-break -->
-
-# Wrapping up
-
----
-
-## The gate checks that tests exist, not that they are good
-
-- **A tagged test can be weak** — pair the gate with review, mutation testing, `/witness`
-- **Obligations are as good as the spec** — wrong spec, consistently wrong tests
-- **The LLM checks Allium's meaning**, not a compiler — the CLI checks structure
-- **The CLI moves fast** (3.x) — scala-allium pins it; upgrading is a version bump
-
-What you get: spec, code and tests stay **three separate legs** —
-and the build tells you the moment one is missing.
-
----
-
-## Takeaways: intent in a spec, obligations in the build
-
-1. Specify **intent**, not implementation — precise enough to argue with
-2. The LLM drafts the spec and the tests — **you** approve them
-3. `allium plan` turns the spec into **obligations** with stable ids
-4. **scala-allium** fails the build when an obligation has no test
-5. Every exception is explicit, with a reason
-
-**Try it** — `git clone https://github.com/sideeffffect/scala-allium-presentation`
-then `cd examples/02-munit-gate && scala-cli test .`
-
-> *Velocity through clarity.*
-
----
-
-<!-- _class: title -->
-
-# Thank you
-
-**Allium** — `juxt.github.io/allium` · `allium-lang.org`
-**scala-allium** — `github.com/Chili-Piper/scala-allium`
-**This talk + runnable examples** — `github.com/sideeffffect/scala-allium-presentation`
-
-<br>
-
-<span class="small">References: Developer Voices, *"What's Worth Knowing In AI Right Now?"* with Henry Garner ·
-Dave Farley, *"The Industry Is Catching Up: The Only Way to Generate AI Code That Works"*</span>
-
----
-
-<!-- _class: section-break -->
-
-# Backup slides
-## The demo steps, with the code from `examples/`
-
----
-
 ## Step 0: the dependency
 
 **sbt**
@@ -495,7 +444,6 @@ libraryDependencies ++= List(
 Layout: `specs/001-stock.allium` (+ `specs/plan/*.json`). Nothing else to configure.
 
 ---
-
 ## Step 1: tag the tests
 
 ```scala
@@ -519,7 +467,6 @@ class WarehouseSuite extends munit.FunSuite:
 Ordinary tests. The tag is the only link to the spec.
 
 ---
-
 ## Step 2: the gate is a test, too
 
 ```scala
@@ -545,7 +492,6 @@ class ObligationGateSuite extends munit.FunSuite:
 Markers are read from munit's model of the suite: no source scanning, tests don't run twice.
 
 ---
-
 ## Step 3: say what is deliberately not tested
 
 `specs/plan/out-of-scope.json`
@@ -569,7 +515,6 @@ $ scala-cli test examples/02-munit-gate
 Unknown fields, empty reasons, duplicates, stale entries → problems. Typos can't hide gaps.
 
 ---
-
 ## And when a test goes missing…
 
 Remove the tag from *"we cannot ship more than we have"*:
@@ -588,7 +533,6 @@ The message names the spec, the obligation, **the clause** — and how to fix it
 Same for: a marker that names no obligation, an ignored test, `@wip` scenario, an outline with no examples.
 
 ---
-
 ## Gherkin: the scenario states the claim
 
 ```gherkin
@@ -615,7 +559,6 @@ gate.run(GherkinCoverage.markers(features), GherkinCoverage.problems(features))
 <span class="small">`examples/03-gherkin` — Cucumber runs the scenarios, the gate reads the tags: 6 covered, 1 out of scope.</span>
 
 ---
-
 ## Invariants: one example is not enough
 
 `invariant NonNegativeStock` must hold after **every** rule, in **any** order.
@@ -641,7 +584,6 @@ invariant NonNegativeStock broken by step 3 (Ship(6))
 <span class="small">`examples/04-invariant-property` — each operation is generated from the current state.</span>
 
 ---
-
 ## Which test for which construct?
 
 | Obligation | Test |
@@ -659,7 +601,6 @@ Prefer Gherkin for all of them: one tag syntax, the claim next to the rule.
 The **step** picks the technique (example, property, clock, vectors).
 
 ---
-
 ## Nine small modules: take only what you need
 
 | Module | What it does |

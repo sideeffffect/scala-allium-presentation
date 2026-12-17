@@ -22,7 +22,7 @@ Left terminal (Claude Code), type:
 
 ```text
 /allium:elicit I want an Allium spec for a tiny warehouse, in specs/001-stock.allium.
-Do not read the Scala code: this is about intent.
+Do not read the Scala code: this is about intent. Name the rules Deliver and Ship.
 ```
 
 The skill asks questions, usually one or two at a time. Answer them in your own words. The intent to give:
@@ -35,14 +35,14 @@ The skill asks questions, usually one or two at a time. Answer them in your own 
 | rules that always hold | the stock is never negative |
 | anything else (orders, users, UI, how a product is created) | not now: out of scope |
 
-> Point out the questions. "This is the part Henry Garner calls *the language that talks back*: it asks
-> what I meant. A Markdown spec never asks."
+> Point out the questions. "Kris Jenkins put it well: it is a language that helps the LLM pin down its own
+> thoughts, ready for when it talks to us. It asks what I meant. A Markdown spec never asks."
 
 Short on time? Give all answers in the first prompt instead:
 
 ```text
 /allium:elicit I want an Allium spec for a tiny warehouse, in specs/001-stock.allium.
-Do not read the Scala code: this is about intent. A product has a stock (a whole number).
+Do not read the Scala code: this is about intent. Name the rules Deliver and Ship. A product has a stock (a whole number).
 A delivery adds a quantity to the stock. A shipment takes a quantity from the stock.
 A quantity must be positive, for both. We never ship more than we have. The stock is never negative.
 Nothing else: no orders, no users, no surfaces. Write the spec, run allium check on it, and stop.
