@@ -58,7 +58,7 @@ The build is green. Did the code get better? **Nothing in the build can tell.**
 > **This talk:** write the intent down as a spec —
 > and make the build fail when the spec says something that no test checks.
 
-In demo 2, this exact commit turns the build **red**.
+In demo 2, this kind of commit turns the build **red**.
 
 ---
 ## Five parts and two live demos in 30 minutes
@@ -126,7 +126,7 @@ A statement of intent that is
 
 > *"Having a completely separate way of specifying what the system should do
 > isn't duplication… it's providing the kind of resilience that you get from also
-> having tests. It's a bit like three legs of a stool."* — Henry Garner (JUXT)
+> having tests. … It's a bit like three legs of a stool."* — Henry Garner (JUXT)
 
 
 ---
@@ -222,7 +222,7 @@ invariant NonNegativeStock {
 | `allium plan` | the **test obligations** the spec implies |
 | `allium parse` / `model` | AST / domain model |
 
-**Skills** for Claude Code (`/plugin install allium` from `juxt/claude-plugins`)
+**Skills** for Claude Code (`/plugin marketplace add juxt/claude-plugins`, then `/plugin install allium`)
 
 `/elicit` intent → spec · `/distill` code → spec · `/tend` edit the spec
 `/propagate` spec → tests · `/weed` find spec ↔ code drift · `/witness` verify convergence
@@ -247,8 +247,8 @@ Iterative, not waterfall: one rule at a time. Ask again in a fresh session until
 > *"…it's a language to help the LLM pin down its own thoughts
 > ready for when it talks to us."* — Kris Jenkins, Developer Voices
 
-- `/elicit` asks: *"When you said customer, did you mean account?"*
-- `/distill` asks: *"why is this code so complicated for such a short spec?"*
+- `/elicit` asks what you meant: by *customer*, an *account*?
+- spec next to code: complicated code for a short spec is a question worth asking
 - `allium analyse` finds two rules that fire in the same state and disagree
 
 The spec is the **fixed point** that stops the whack-a-mole doom loop.
@@ -262,7 +262,7 @@ The spec is the **fixed point** that stops the whack-a-mole doom loop.
 ---
 ## Demo 1: Claude writes the spec, the CLI keeps it honest
 
-**Goal: from one conversation to a checked spec and its 7 test obligations.**
+**Goal: from one conversation to a checked spec and its test obligations.**
 
 Claude Code + the Allium plugin, in a small Scala project (`demos/start`)
 
@@ -364,14 +364,17 @@ An OAuth authorization server: a dozen specs, hundreds of obligations.
 ---
 ## The gate checks that tests exist, not that they are good
 
-- **A tagged test can be weak** — review, mutation testing or `/witness` judge it
-- **Wrong spec → consistently wrong tests**
-- **The LLM checks meaning**; the CLI checks only structure
-- **An agent can add a `pending` entry** — but now it is a visible diff; guard `specs/**` with CODEOWNERS
-- **Failure ids count clauses**: insert a `requires:` and `Ship.2` becomes `Ship.3`; an old tag may now sit on the wrong clause
-- **The CLI moves fast** (3.x) — scala-allium pins it
+An agent can still cheat — but every cheat is now a **visible diff**:
 
-In return: spec, code and tests stay **three separate legs**.
+```scala
+test("x".tag(obligation("rule-failure.Ship.2"))) {}  // empty, but "covered"
+```
+```json
+{ "spec": "001-stock", "obligation": "rule-failure.Ship.2", "reason": "later" }
+```
+
+- **Weak tests** → review, mutation testing, `/witness`; guard `specs/**` with CODEOWNERS
+- **Wrong spec → consistently wrong tests**
 
 ---
 ## Takeaways: intent in a spec, obligations in the build
@@ -382,9 +385,8 @@ In return: spec, code and tests stay **three separate legs**.
 4. **scala-allium** fails the build when an obligation has no test
 5. Every exception is explicit, with a reason
 
-**Try it** — `git clone https://github.com/sideeffffect/scala-allium-presentation`
-then `cd examples/02-munit-gate && scala-cli test .`
-**Adopt it** — add the 2 test deps, tag one suite, list the other gaps in `pending.json`
+**Try it** — `git clone https://github.com/sideeffffect/scala-allium-presentation`,
+`cd examples/02-munit-gate && scala-cli test .` → green. Delete one `.tag(…)`, run again → **red**.
 
 > *Velocity through clarity.*
 

@@ -115,7 +115,7 @@ The gate names the missing obligation and its `requires` clause. Undo:
 git checkout WarehouseSuite.test.scala
 ```
 
-## 6. The spec grows (2 min)
+## 6. The spec grows (2 min, plus 1–2 min for the fix run)
 
 Left terminal:
 
@@ -133,12 +133,12 @@ scala-cli test .
 
 ```text
 specs/001-stock.allium: config-default.max_shipment_quantity — …: no test carries a marker for …
-specs/001-stock.allium: rule-failure.ShipmentTakesStock.3 — … [quantity <= config.max_shipment_quantity]: …
+specs/001-stock.allium: rule-failure.Ship.3 — … [quantity <= config.max_shipment_quantity]: …
 001-stock: 9 obligations, 6 covered, 3 uncovered (… missing: 2)
 ```
 
-The ids and counts depend on the spec from demo 1 (the AI names the config and the rules); with the fallback
-spec it is 9 obligations and `rule-failure.Ship.3`.
+The config name and the counts depend on the spec from demo 1; with the fallback spec it is 9 obligations and
+`rule-failure.Ship.3`.
 
 > "Nobody changed a test, and the build is red. The spec says something new, and the gate knows which tests
 > are owed."
@@ -169,4 +169,5 @@ git diff --stat
 | `/allium:propagate` is slow or writes tests that do not compile | `cp ~/Projects/scala-allium-presentation/examples/02-munit-gate/WarehouseSuite.test.scala .` (needs the spec of the fallback in demo 1, and package `stock`); register `List(stock.WarehouseSuite())`; for the invariant, copy `specs/plan/pending.json` from the same example |
 | no network on stage | `./demos/setup.sh` downloaded everything; scala-cli works offline from its cache (`scala-cli --offline test .`) |
 | the gate passes when it should fail | `suites` is empty or lists the wrong class: the gate sees only the suites you give it |
-| step 6 takes too long | skip it; point to the `AGENTS.md` bullet on the production slide: spec first, see it red, then code |
+| step 6 takes too long | play the recorded clips `out/video/clips/d2-tend-diff.mp4` and `d2-fix-result.mp4` (made by `uv run video/build.py --record`) |
+| no time at all for step 6 | skip it; point to the `AGENTS.md` bullet on the production slide: spec first, see it red, then code |

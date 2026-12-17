@@ -18,6 +18,13 @@ and [scala-allium](https://github.com/Chili-Piper/scala-allium), which fails the
 Prepare with `./demos/setup.sh` (see [demos/README.md](demos/README.md)). The examples below are the known-good
 fallbacks for both demos.
 
+## Adopt it in your project
+
+1. Add the test dependencies `com.chilipiper::allium-gate` and `com.chilipiper::allium-munit` (0.1.1;
+   see [`examples/02-munit-gate/project.scala`](examples/02-munit-gate/project.scala)).
+2. Copy the gate suite from example 02 and tag one existing suite with `obligation:<id>`.
+3. List the other gaps in `specs/plan/pending.json`, and close them one by one.
+
 ## Examples
 
 All examples use the same spec, a tiny warehouse: [`specs/001-stock.allium`](examples/01-plan/specs/001-stock.allium).

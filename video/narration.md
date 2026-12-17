@@ -9,7 +9,7 @@ The voiceover of the video, in the order of the video. `build.py` reads this fil
 - A blank line is a longer pause. The text is also the subtitle track.
 
 <!-- slide: 1 chapter="Allium + Scala" -->
-Specs that the build can hold you to. That is what this talk is about.
+What stops an AI agent from deleting a test, just to make the build green? This talk is about specs that the build can hold you to.
 
 Allium is a specification language from Juxt. Scala Allium is a small library that connects an Allium spec to your Scala tests.
 
@@ -22,7 +22,7 @@ Has that happened to you? It happens more often now, because agents are very goo
 
 So this talk is about one idea. Write the intent down, as a spec. And make the build fail when the spec says something that no test checks.
 
-And in the second demo, you will see this exact commit turn the build red.
+And in the second demo, you will see this kind of commit turn the build red.
 
 All the code is in the repository on the first slide, and every example runs with Scala CLI.
 
@@ -119,7 +119,7 @@ Why does this work? Because the LLM talks back.
 
 Kris Jenkins put it like this on Developer Voices: he thought Allium was a language to drive the LLM. But really, it is a language that helps the LLM pin down its own thoughts, before it talks to us.
 
-Elicit asks sharp questions, like: when you said customer, what did you mean? Distill points at hot spots, where the code is much more complicated than the spec that describes it. And allium analyse finds rules that conflict.
+Elicit asks sharp questions, like: when you said customer, what did you mean? Put the spec next to the code, and code that is much more complicated than its spec stands out. And allium analyse finds rules that conflict.
 
 The spec becomes the fixed point that stops the whack-a-mole loop.
 
@@ -179,7 +179,7 @@ That is what Scala Allium does. It is a test that fails when an obligation of al
 
 Your tests name the obligation they cover with the tag obligation, colon, and the id. The gate runs the real allium tool, pinned by its checksum, and reads the tags.
 
-Each obligation ends in exactly one status. Covered: a test that runs carries its tag. Out of scope: listed in a data file, with a reason. Superseded: replaced by a rule in a later spec. Pending: a known gap. It is reported, but does not fail the build, and a stale entry does.
+Each obligation ends in exactly one status. Covered: a test that runs carries its tag. Out of scope: listed in a data file, with a reason. Superseded: replaced by a rule in a later spec. Pending: a known gap. It is reported, but it does not fail the build. A stale pending entry does fail it.
 
 And missing: none of the above. Then the build fails.
 
@@ -297,13 +297,11 @@ Let's wrap up.
 <!-- slide: 26 -->
 There are trade-offs.
 
-The gate checks that a test exists, not that it is good. Review, mutation testing, or witness judge the test.
+The gate checks that a test exists, not that it is good. So an agent can still cheat. It can write an empty test with the right tag. Or it can add the obligation to the pending file.
 
-A wrong spec gives wrong tests, consistently. And only the LLM checks what Allium means.
+But each cheat is now a visible line in a diff, not a silently deleted test. Review, mutation testing, or the witness skill catch it. Protect the spec folder with code owners.
 
-An agent can still cheat: add the missing obligation to the pending file. But now that is a visible line in a reviewed diff, not a deleted test. Protect the spec folder with code owners.
-
-And as the demo showed, an old failure tag can end up on the wrong clause. Only review catches that.
+And a wrong spec gives wrong tests, consistently.
 
 In return, the spec, the code, and the tests stay three separate legs. And the build tells you the moment one of them is missing.
 
@@ -320,7 +318,7 @@ Scala Allium turns that list into a failing test. Tag your tests, and add one ga
 
 And make every exception explicit, with a reason.
 
-To try it, clone the repository of this talk, and run the tests of example two. It takes a minute. To adopt it, add the two test dependencies, tag one suite, and put the other gaps in the pending file.
+To try it, clone the repository of this talk, and run the tests of example two. It is green. Then delete one tag, and run it again. Red. It takes a minute.
 
 Velocity through clarity.
 
