@@ -8,6 +8,11 @@ The voiceover of the video, in the order of the video. `build.py` reads this fil
 - `<!-- demo: NAME -->` plays the terminal clip `tapes/NAME.tape` while the text below it is spoken.
 - A blank line is a longer pause. The text is also the subtitle track.
 
+<!-- demo: d2-break chapter="Cold open: one deleted test, a red build" -->
+Watch. We delete one test from a Scala project. The build goes red. And the message names the rule of the spec that just lost its test.
+
+By the end of this talk, you can do this in your own project.
+
 <!-- slide: 1 chapter="Allium + Scala" -->
 What stops an AI agent from deleting a test, just to make the build green? This talk is about specs that the build can hold you to.
 
@@ -19,8 +24,6 @@ Here is a commit that an AI agent could make today. The message says: make CI gr
 The build is green. But did the code get better? Nothing in the build can tell you.
 
 Has that happened to you? It happens more often now, because agents are very good at making red builds green.
-
-So this talk is about one idea. Write the intent down, as a spec. And make the build fail when the spec says something that no test checks.
 
 And in the second demo, you will see this kind of change turn the build red.
 
@@ -65,9 +68,7 @@ Henry Garner from Juxt compares this to a stool with three legs: the spec, the c
 Part two. What is Allium?
 
 <!-- slide: 9 -->
-Allium is a behavioural specification language for communicating intent. It comes from Juxt.
-
-It is LLM native. As Henry Garner from Juxt puts it, there is no runtime except the LLM, and no compiler except the LLM. Humans read it. The LLM writes most of it.
+Allium is an LLM native specification language from Juxt. As Henry Garner puts it, there is no runtime except the LLM, and no compiler except the LLM. Humans read it. The LLM writes most of it.
 
 It is more rigorous than prose, and less formal than TLA plus. And a spec is typically five to fifty percent of the size of the code it describes.
 
@@ -85,15 +86,6 @@ The rule Ship is the same in reverse, with one more precondition: we can't ship 
 And the invariant Non Negative Stock says that the stock of every product is never negative.
 
 There is no HTTP here, no tables, no classes. Only behaviour.
-
-<!-- slide: 11 -->
-These are the main building blocks.
-
-Entities describe the things of the domain: their fields, and their lifecycle. Rules have a trigger, preconditions, and outcomes. Invariants must hold after every change of state.
-
-Config holds named parameters with defaults. A surface says how the outside world reaches the domain, without naming the technology.
-
-And an open question says what is not decided yet. The check command lists every open question, so none is forgotten.
 
 <!-- slide: 12 chapter="3. Working with Allium" -->
 Part three. Working with Allium.
@@ -210,7 +202,9 @@ We commit the gate, red as it is.
 <!-- demo: d2-propagate -->
 Now we ask the propagate skill for munit tests: one test per obligation, each tagged with its id. The invariant gets a property test.
 
-We tell it to skip the entity fields obligation, and not to touch the gate. The project's rules file for Claude repeats the rules: never weaken or delete a test to make the gate pass.
+We tell it to skip the entity fields obligation, and not to touch the gate.
+
+Claude reports that all six are covered. But the gate is still red: the suites are not registered yet. The build decides, not the agent's report.
 
 <!-- demo: d2-tests -->
 Here are the tests. Ordinary munit tests, one behaviour each, with a name that says which. The tag is the only link to the spec.
@@ -300,4 +294,4 @@ Velocity through clarity.
 <!-- slide: 27 -->
 Thank you.
 
-The links to Allium, to Scala Allium, and to this talk with all its runnable examples are on the slide.
+The links are on the slide. To find this talk with all its runnable examples, search GitHub for scala allium presentation.

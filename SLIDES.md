@@ -58,7 +58,7 @@ The build is green. Did the code get better? **Nothing in the build can tell.**
 > **This talk:** write the intent down as a spec —
 > and make the build fail when the spec says something that no test checks.
 
-In demo 2, this kind of change turns the build **red**.
+In demo 2, deleting the only test of a rule turns the build **red**.
 
 ---
 ## Five parts and two live demos in 28 minutes
@@ -137,7 +137,7 @@ A statement of intent that is
 ---
 ## Allium is a spec language that humans read and the LLM writes
 
-> **A behavioural specification language for communicating intent** — by JUXT
+> **An LLM-native specification language** — by JUXT, `allium-lang.org`
 
 - **LLM-native**: *"no runtime except for the LLM, no compiler except for the LLM"*
 - more rigorous than prose, less formal than TLA+
@@ -327,7 +327,7 @@ the same problem as the Markdown spec, one level down.
 5. `/allium:tend` — *"a shipment may not exceed a configurable maximum"* → **red**: 2 new obligations, named
 6. *"make the gate green"* → the AI implements and tests → **green**
 
-<span class="small">Script: `demos/2-capture.md`. If the demo fails: the backup slides show the code of each step.</span>
+<span class="small">Script: `demos/2-capture.md`. If the demo fails: recorded clips of each step, and the backup slides.</span>
 
 ---
 ## In production, the spec wins over the docs and the code
@@ -348,18 +348,19 @@ An OAuth authorization server: a dozen specs, hundreds of obligations.
 ---
 ## The gate checks that tests exist, not that they are good
 
-Deleting a test now fails the build. To get green again, a cheat must **name the obligation**:
+Deleting the only test of an obligation now fails the build. To get green again, a cheat must **name the obligation**:
 
 ```scala
 test("x".tag(obligation("rule-failure.Ship.2"))) {}  // empty, but "covered"
 ```
 `specs/plan/pending.json`:
 ```json
-{ "spec": "001-stock", "obligation": "rule-failure.Ship.2", "reason": "later" }
+[{ "spec": "001-stock", "obligation": "rule-failure.Ship.2", "reason": "later" }]
 ```
 
 - **Weak tests** → review, mutation testing, `/witness`
 - **Guard the guard**: CODEOWNERS on `specs/**` and the gate suite; the gate is a required CI check
+- **Failure ids count clauses** — add a `requires:` at the end, or re-tag: an old tag can sit on the wrong clause
 - **Wrong spec → consistently wrong tests**
 
 ---
