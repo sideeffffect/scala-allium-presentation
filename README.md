@@ -44,6 +44,11 @@ scala-cli run render-slides.scala        # writes out/SLIDES.pdf
 
 Needs Node (`npx`) and Chrome or Chromium (or set `CHROME_PATH`). Mermaid blocks in `SLIDES.md` become SVG images.
 
+## Video
+
+[`video/`](video) builds the talk as a video: the slides, a recorded terminal demo, and a synthetic voiceover
+(Kokoro, a local text-to-speech model). `uv run video/build.py --record`; see [`video/README.md`](video/README.md).
+
 ## References
 
 - Allium: https://juxt.github.io/allium/ · https://github.com/juxt/allium

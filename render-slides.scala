@@ -2,10 +2,11 @@
 //> using dep com.lihaoyi::os-lib:0.11.10
 
 // Renders SLIDES.md to out/SLIDES.pdf with Marp; ```mermaid blocks become SVG via mmdc.
-//   scala-cli run render-slides.scala
+//   scala-cli run render-slides.scala             (PDF)
+//   scala-cli run render-slides.scala -- --png    (also out/slides/slide.NNN.png, 1920x1080, for the video)
 // Needs: Node (npx), Mermaid CLI (`npm i -g @mermaid-js/mermaid-cli`), Chrome or Chromium.
 
-@main def renderSlides(): Unit =
+@main def renderSlides(args: String*): Unit =
   val root = os.pwd
   val out = root / "out"
   val work = out / "work"
@@ -53,3 +54,13 @@
   os.proc(which("npx"), "--yes", "@marp-team/marp-cli@latest", work / "deck.md", "--pdf", "--allow-local-files", "--no-stdin", "-o", pdf)
     .call(cwd = work, env = Map("CHROME_PATH" -> chrome.toString), stdout = os.Inherit, stderr = os.Inherit)
   println(s"wrote $pdf")
+
+  // 4. Marp -> one PNG per page (for video/build.py)
+  if args.contains("--png") then
+    val slides = out / "slides"
+    os.remove.all(slides)
+    os.makeDir.all(slides)
+    os.proc(which("npx"), "--yes", "@marp-team/marp-cli@latest", work / "deck.md", "--images", "png", "--image-scale", "1.5",
+        "--allow-local-files", "--no-stdin", "-o", slides / "slide.png")
+      .call(cwd = work, env = Map("CHROME_PATH" -> chrome.toString), stdout = os.Inherit, stderr = os.Inherit)
+    println(s"wrote ${os.list(slides).size} PNGs to $slides")
