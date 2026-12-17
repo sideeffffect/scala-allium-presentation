@@ -1,7 +1,7 @@
-# Demo 1: specify the warehouse with Allium (~6 min)
+# Demo 1: specify the warehouse with Allium (~4 min)
 
 Goal: show that the spec comes from a conversation, says *what* and not *how*, and that the CLI turns it into
-obligations with stable ids.
+test obligations.
 
 Start: `~/allium-demo` from `./demos/setup.sh`. Left terminal: `claude`. Right terminal: a shell.
 
@@ -16,15 +16,20 @@ ls
 > "A tiny warehouse. Products have a stock. Deliveries add to it, shipments take from it. There is some Scala
 > code already, but no spec and no tests. We start with the intent."
 
-## 2. Elicit the spec (2–3 min)
+## 2. Elicit the spec (1–2 min)
 
-Left terminal (Claude Code), type:
+Default: give all the answers in one prompt. It is faster and safer live, and the rule names match the slides and
+demo 2. Left terminal (Claude Code), type:
 
 ```text
 /allium:elicit I want an Allium spec for a tiny warehouse, in specs/001-stock.allium.
-Do not read the Scala code: this is about intent. Name the rules Deliver and Ship.
+Do not read the Scala code: this is about intent. Name the rules Deliver and Ship. A product has a stock (a whole number).
+A delivery adds a quantity to the stock. A shipment takes a quantity from the stock.
+A quantity must be positive, for both. We never ship more than we have. The stock is never negative.
+Nothing else: no orders, no users, no surfaces. Write the spec, run allium check on it, and stop.
 ```
 
+Ahead of time and want to show the conversation? Type only the first two lines instead.
 The skill asks questions, usually one or two at a time. Answer them in your own words. The intent to give:
 
 | It asks about | Answer |
@@ -38,22 +43,12 @@ The skill asks questions, usually one or two at a time. Answer them in your own 
 > Point out the questions. "Kris Jenkins put it well: it is a language that helps the LLM pin down its own
 > thoughts, ready for when it talks to us. It asks what I meant. A Markdown spec never asks."
 
-Short on time? Give all answers in the first prompt instead:
-
-```text
-/allium:elicit I want an Allium spec for a tiny warehouse, in specs/001-stock.allium.
-Do not read the Scala code: this is about intent. Name the rules Deliver and Ship. A product has a stock (a whole number).
-A delivery adds a quantity to the stock. A shipment takes a quantity from the stock.
-A quantity must be positive, for both. We never ship more than we have. The stock is never negative.
-Nothing else: no orders, no users, no surfaces. Write the spec, run allium check on it, and stop.
-```
-
 ## 3. Read the spec (1 min)
 
 Open `specs/001-stock.allium` in the editor. It looks like
-[`examples/01-plan/specs/001-stock.allium`](../examples/01-plan/specs/001-stock.allium), with other names
-(in a rehearsal: `DeliveryAddsStock`, `ShipmentTakesStock`, an invariant inside `entity Product`, and an
-`open question` about the starting stock).
+[`examples/01-plan/specs/001-stock.allium`](../examples/01-plan/specs/001-stock.allium), with other details
+(in a rehearsal without forced names: `DeliveryAddsStock`, `ShipmentTakesStock`, an invariant inside
+`entity Product`, and an `open question` about the starting stock).
 
 Point at:
 
@@ -90,7 +85,7 @@ invariant.NonNegativeStock    for p in Product: p.stock >= 0
 ```
 
 > "One obligation per behaviour: each rule succeeds, each `requires` clause rejects, each invariant holds.
-> Each one has a stable id. That list is what the tests owe the spec. Hold that thought."
+> Each id names its rule. That list is what the tests owe the spec. Hold that thought."
 
 No `jq`? `allium plan specs/001-stock.allium | grep '"id"'`.
 

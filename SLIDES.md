@@ -58,6 +58,8 @@ The build is green. Did the code get better? **Nothing in the build can tell.**
 > **This talk:** write the intent down as a spec —
 > and make the build fail when the spec says something that no test checks.
 
+In demo 2, this exact commit turns the build **red**.
+
 ---
 ## Five parts and two live demos in 30 minutes
 
@@ -66,10 +68,11 @@ The build is green. Did the code get better? **Nothing in the build can tell.**
 | 1 | **The problem** — AI writes code fast; knowing it is right is slow | 3 |
 | 2 | **Allium** — a behavioural specification language | 4 |
 | 3 | **Working with Allium** — the CLI, the skills, the loop | 3 |
-| ▶ | **Live demo 1** — specify a warehouse with Allium | 6 |
+| ▶ | **Live demo 1** — specify a warehouse with Allium | 4 |
 | 4 | **The gap** — and the scala-allium obligation gate | 3 |
 | ▶ | **Live demo 2** — capture the spec in tests with scala-allium | 9 |
 | 5 | Lessons from production, wrapping up | 2 |
+| | *Buffer: questions, switching screens* | 2 |
 
 Demo scripts: `demos/` · all code on the slides runs: `examples/`
 
@@ -141,6 +144,8 @@ A statement of intent that is
 - more rigorous than prose, less formal than TLA+
 - a spec is typically **5–50 % of the size of the code**
 
+<span class="small">Quotes: Henry Garner on Developer Voices.</span>
+
 <span class="small">`juxt.github.io/allium` · named after the onion family, like Cucumber / Gherkin:
 *"may produce tears during the peeling, but never at the table"*</span>
 
@@ -208,7 +213,7 @@ invariant NonNegativeStock {
 ---
 ## A CLI checks the spec; skills let Claude write it
 
-**CLI** (`allium-tools`, Rust; `brew install allium` / `cargo install allium-cli`)
+**CLI** (`allium-tools`, Rust; `brew tap juxt/allium && brew install allium`)
 
 | Command | Output (JSON) |
 |---|---|
@@ -257,7 +262,7 @@ The spec is the **fixed point** that stops the whack-a-mole doom loop.
 ---
 ## Demo 1: Claude writes the spec, the CLI keeps it honest
 
-**Goal: from one conversation to a checked spec and 7 obligations with stable ids.**
+**Goal: from one conversation to a checked spec and its 7 test obligations.**
 
 Claude Code + the Allium plugin, in a small Scala project (`demos/start`)
 
@@ -300,7 +305,7 @@ the same problem as the Markdown spec, one level down.
 | **covered** | a test that *runs* carries `obligation:<id>` |
 | **out of scope** | listed in `out-of-scope.json`, with a reason |
 | **superseded** | replaced by a rule in a later spec (`002-…` replaces part of `001-…`) |
-| **pending** | a known gap — reported, not fatal; the list only shrinks |
+| **pending** | a known gap — reported, not fatal; a stale entry fails |
 | **missing** | none of the above → **the build fails** |
 
 ---
@@ -349,7 +354,6 @@ An OAuth authorization server: a dozen specs, hundreds of obligations.
 - **Spec > prose docs > code.** Fix the spec first; the rest is derived
 - **Red first** — a new scenario must fail before the code changes
 - **Never narrow a guarantee to match the code** — write an `open question`
-- **`rule-failure.R.N` renumbers** when a clause is inserted — the gate asks for the new N; only review sees an old tag on the wrong clause
 - **The agent's rules live in `AGENTS.md`**: spec first, see it red, then code
 
 ---
@@ -360,25 +364,27 @@ An OAuth authorization server: a dozen specs, hundreds of obligations.
 ---
 ## The gate checks that tests exist, not that they are good
 
-- **A tagged test can be weak** — the gate checks that a test exists; review, mutation testing or `/witness` check that it tests the right thing
-- **Obligations are as good as the spec** — wrong spec, consistently wrong tests
-- **The LLM checks Allium's meaning**, not a compiler — the CLI checks structure
-- **The CLI moves fast** (3.x) — scala-allium pins it; upgrading is a version bump
+- **A tagged test can be weak** — review, mutation testing or `/witness` judge it
+- **Wrong spec → consistently wrong tests**
+- **The LLM checks meaning**; the CLI checks only structure
+- **An agent can add a `pending` entry** — but now it is a visible diff; guard `specs/**` with CODEOWNERS
+- **Failure ids count clauses**: insert a `requires:` and `Ship.2` becomes `Ship.3`; an old tag may now sit on the wrong clause
+- **The CLI moves fast** (3.x) — scala-allium pins it
 
-What you get: spec, code and tests stay **three separate legs** —
-and the build tells you the moment one is missing.
+In return: spec, code and tests stay **three separate legs**.
 
 ---
 ## Takeaways: intent in a spec, obligations in the build
 
 1. Specify **intent**, not implementation — precise enough to argue with
 2. The LLM drafts the spec and the tests — **you** approve them
-3. `allium plan` turns the spec into **obligations** with stable ids
+3. `allium plan` turns the spec into **obligations**, named after the rules
 4. **scala-allium** fails the build when an obligation has no test
 5. Every exception is explicit, with a reason
 
 **Try it** — `git clone https://github.com/sideeffffect/scala-allium-presentation`
 then `cd examples/02-munit-gate && scala-cli test .`
+**Adopt it** — add the 2 test deps, tag one suite, list the other gaps in `pending.json`
 
 > *Velocity through clarity.*
 
@@ -420,7 +426,7 @@ allium 3.10.0: 7 obligations
 One obligation per behaviour: each rule succeeds; each `requires` clause can reject;
 each invariant holds; each transition edge, temporal trigger, surface, config default, …
 
-Every obligation has a **stable id**.
+Ids name the rule; failure ids also count the `requires:` clause (`Ship.2`).
 
 ---
 ## Step 0: the dependency
@@ -474,6 +480,7 @@ class ObligationGateSuite extends munit.FunSuite:
   private lazy val gate =
     val root = ObligationGate.findRoot(Paths.get("")).orThrow
     val cache = Paths.get(sys.props("user.home"), ".cache", "allium-cli")
+    // Release.latest = 3.10.0: fixed for each scala-allium version
     ObligationGate(AlliumCli.download(Release.latest, cache).orThrow, root)
 
   test("every obligation is covered") {
@@ -581,7 +588,7 @@ invariant NonNegativeStock broken by step 3 (Ship(6))
   after [Deliver(-4), Deliver(3)]; state: Product(-3)
 ```
 
-<span class="small">`examples/04-invariant-property` — each operation is generated from the current state.</span>
+<span class="small">`examples/04-invariant-property` — each operation is generated from the current state, so there is no shrinking; rejected operations stay in the trace.</span>
 
 ---
 ## Which test for which construct?

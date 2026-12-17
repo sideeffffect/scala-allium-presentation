@@ -11,7 +11,7 @@ The voiceover of the video, in the order of the video. `build.py` reads this fil
 <!-- slide: 1 chapter="Allium + Scala" -->
 Specs that the build can hold you to. That is what this talk is about.
 
-Allium is a specification language from Juxt. Scala Allium is a small library that fails your build when the spec says something that no test checks.
+Allium is a specification language from Juxt. Scala Allium is a small library that connects an Allium spec to your Scala tests.
 
 <!-- slide: 2 chapter="The problem in one commit" -->
 Here is a commit that an AI agent could make today. The message says: make CI green. The change deletes twelve lines of a test suite.
@@ -21,6 +21,8 @@ The build is green. But did the code get better? Nothing in the build can tell y
 Has that happened to you? It happens more often now, because agents are very good at making red builds green.
 
 So this talk is about one idea. Write the intent down, as a spec. And make the build fail when the spec says something that no test checks.
+
+And in the second demo, you will see this exact commit turn the build red.
 
 All the code is in the repository on the first slide, and every example runs with Scala CLI.
 
@@ -65,7 +67,7 @@ Part two. What is Allium?
 <!-- slide: 9 -->
 Allium is a behavioural specification language for communicating intent. It comes from Juxt.
 
-It is LLM native. As its authors say, there is no runtime except the LLM, and no compiler except the LLM. Humans read it. The LLM writes most of it.
+It is LLM native. As Henry Garner from Juxt puts it, there is no runtime except the LLM, and no compiler except the LLM. Humans read it. The LLM writes most of it.
 
 It is more rigorous than prose, and less formal than TLA plus. And a spec is typically five to fifty percent of the size of the code it describes.
 
@@ -129,7 +131,7 @@ We use Claude Code with the Allium plugin, in a small Scala project. We ask the 
 
 The AI writes a slightly different spec every time, and that is fine.
 
-For this recording, I give all the answers in one prompt, and I run Claude Code in headless mode. In the terminal, the command A I is a short shell function for claude dash p, with file edits allowed.
+For this recording, I give all the answers in one prompt, and I run Claude Code in headless mode. In the terminal, the command A I runs Claude Code without its interactive screen, and lets it edit files.
 
 <!-- demo: d1-start -->
 Here is the starting point: a small Scala CLI project.
@@ -158,7 +160,7 @@ Then allium plan lists the obligations.
 
 One for the fields of the entity. One for each rule that succeeds. One for each precondition that can reject. And one for the invariant.
 
-Each obligation has a stable id. That list is what the tests owe the spec. We commit the spec.
+Each obligation has an id, named after its rule. That list is what the tests owe the spec. We commit the spec.
 
 <!-- slide: 18 chapter="4. The gap scala-allium closes" -->
 Part four. The gap that Scala Allium closes.
@@ -177,7 +179,7 @@ That is what Scala Allium does. It is a test that fails when an obligation of al
 
 Your tests name the obligation they cover with the tag obligation, colon, and the id. The gate runs the real allium tool, pinned by its checksum, and reads the tags.
 
-Each obligation ends in exactly one status. Covered: a test that runs carries its tag. Out of scope: listed in a data file, with a reason. Superseded: replaced by a rule in a later spec. Pending: a known gap, which is reported, but does not fail the build.
+Each obligation ends in exactly one status. Covered: a test that runs carries its tag. Out of scope: listed in a data file, with a reason. Superseded: replaced by a rule in a later spec. Pending: a known gap. It is reported, but does not fail the build, and a stale entry does.
 
 And missing: none of the above. Then the build fails.
 
@@ -203,7 +205,7 @@ We delete a test, and see red again. Then the spec grows, and the gate tells us 
 <!-- demo: d2-gate -->
 First, we copy the gate into the project. It is one test suite, about twenty-five lines.
 
-Find root finds the directory with the specs. Allium CLI dot download gets the pinned command line tool, and checks its SHA 256 sum.
+Find root finds the directory with the specs. Allium CLI dot download gets the pinned command line tool, and checks its checksum.
 
 The list of suites is empty for now. The first test runs the plan for every spec, and reconciles it with the tags. The second test runs allium check, as a test.
 
@@ -234,7 +236,7 @@ We run the tests again.
 Green. Six obligations covered, one out of scope, and none missing. The invariant is covered too, by the property test. We commit.
 
 <!-- demo: d2-break -->
-Next week, an agent deletes a test to get a build green. Here, we delete the test for the second precondition of Ship.
+Remember the commit from the start: an agent deletes a test to get a build green. Here, we delete the test for the second precondition of Ship.
 
 Red. The gate names the spec, the obligation, and the requires clause that no test checks any more. We restore the file.
 
@@ -265,7 +267,7 @@ The spec, the code, and the tests: the AI changed two of them, and the third one
 <!-- slide: 36 chapter="Gherkin and invariants" -->
 The demo used munit tags. Scala Allium also reads Gherkin.
 
-A scenario carries the tag at obligation, colon, id, and states the claim in words, right next to the rule it covers.
+A scenario carries an obligation tag, and states the claim in words, right next to the rule it covers.
 
 Cucumber runs the scenarios, and the gate reads the tags from the feature files. The third example in the repository does exactly this.
 
@@ -279,15 +281,13 @@ Forget the stock check in ship, and it finds a short sequence that breaks the in
 <!-- slide: 24 chapter="5. Lessons from production" -->
 Here are some lessons from a production service: an OAuth authorization server, specified and tested this way, with a dozen specs, and hundreds of obligations.
 
-Write one spec per feature increment. A later spec can supersede the rules of an older one.
+Write one spec per feature increment. A later spec can supersede older rules.
 
-The spec wins, over prose docs, and over code. Fix the spec first.
+The spec wins over the docs and over the code. Fix the spec first.
 
 See it red first: a new scenario must fail before the code changes, or it tests nothing.
 
 Never narrow a guarantee to match the code. Write an open question instead.
-
-Failure obligations are numbered by clause. Inserting a requires clause renumbers them. The gate asks for the new number. But the old tag now points at a different clause, and only review notices that.
 
 And the rules for the agent live in the repository, in an agents file: change the spec first, see the new scenario fail, then change the code.
 
@@ -297,13 +297,13 @@ Let's wrap up.
 <!-- slide: 26 -->
 There are trade-offs.
 
-The gate checks that a test exists, not that it is good. A tagged test can be weak. Review, mutation testing, or witness check that it tests the right thing.
+The gate checks that a test exists, not that it is good. Review, mutation testing, or witness judge the test.
 
-The obligations are only as good as the spec. A wrong spec gives wrong tests, consistently.
+A wrong spec gives wrong tests, consistently. And only the LLM checks what Allium means.
 
-The LLM checks what Allium means. The command line tool checks only the structure.
+An agent can still cheat: add the missing obligation to the pending file. But now that is a visible line in a reviewed diff, not a deleted test. Protect the spec folder with code owners.
 
-The tool moves fast. So Scala Allium pins the releases and their checksums, and an upgrade is a version bump.
+And as the demo showed, an old failure tag can end up on the wrong clause. Only review catches that.
 
 In return, the spec, the code, and the tests stay three separate legs. And the build tells you the moment one of them is missing.
 
@@ -312,15 +312,15 @@ Five takeaways.
 
 Specify intent, not implementation, in a language precise enough to argue with.
 
-Let the LLM write the spec, ask the questions, and draft the tests. But you approve them.
+Let the LLM draft the spec and the tests. You approve them.
 
-Allium plan turns the spec into obligations with stable ids.
+Allium plan turns the spec into obligations, named after the rules.
 
 Scala Allium turns that list into a failing test. Tag your tests, and add one gate suite.
 
 And make every exception explicit, with a reason.
 
-To try it, clone the repository of this talk, and run the tests of example two. It takes a minute.
+To try it, clone the repository of this talk, and run the tests of example two. It takes a minute. To adopt it, add the two test dependencies, tag one suite, and put the other gaps in the pending file.
 
 Velocity through clarity.
 

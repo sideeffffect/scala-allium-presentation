@@ -11,7 +11,7 @@ and [scala-allium](https://github.com/Chili-Piper/scala-allium), which fails the
 
 ## Live demos
 
-1. [Specify](demos/1-specify.md) (~6 min): `/allium:elicit` writes the warehouse spec; `allium check`, `allium plan`
+1. [Specify](demos/1-specify.md) (~4 min): `/allium:elicit` writes the warehouse spec; `allium check`, `allium plan`
 2. [Capture](demos/2-capture.md) (~9 min): the scala-allium gate goes red, `/allium:propagate` writes tagged tests,
    green; then the spec grows and the gate goes red again
 

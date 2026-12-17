@@ -4,7 +4,7 @@ The talk has two live demos. Both use the same tiny warehouse and Claude Code wi
 
 | Demo | When | Time | What happens |
 |---|---|---|---|
-| [1. Specify](1-specify.md) | after "Working with Allium" | ~6 min | `/allium:elicit` writes the spec from a conversation; `allium check`, `allium plan` |
+| [1. Specify](1-specify.md) | after "Working with Allium" | ~4 min | `/allium:elicit` writes the spec from a conversation; `allium check`, `allium plan` |
 | [2. Capture](2-capture.md) | after "scala-allium: the obligation gate" | ~9 min | add the gate (red), `/allium:propagate` writes tagged tests (green), break a test, change the spec (red), let the AI fix it (green) |
 
 The AI does not write the same spec or tests twice. The names of rules and tests change from run to run, and
