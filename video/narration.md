@@ -9,7 +9,7 @@ The voiceover of the video, in the order of the video. `build.py` reads this fil
 - A blank line is a longer pause. The text is also the subtitle track.
 
 <!-- demo: d2-break chapter="Cold open: one deleted test, a red build" -->
-Watch. We delete one test from a Scala project. The build goes red. And the message names the rule of the spec that just lost its test.
+Watch. We delete one test from a Scala project. The build goes red. And the message names the obligation of the spec that just lost its test.
 
 By the end of this talk, you can do this in your own project.
 
@@ -29,31 +29,15 @@ And in the second demo, you will see this kind of change turn the build red.
 
 All the code is in the repository on the first slide, and every example runs with Scala CLI.
 
-<!-- slide: 3 -->
-Here is the plan. First, the problem: AI writes code fast, but knowing that the code is right is still slow.
-
-Then, what Allium is, and how you work with it. Then a first demo, where we specify a tiny warehouse.
-
-Then the gap that Scala Allium closes, and a second demo, where we capture the spec in tests, and let the build enforce it. We finish with lessons from production.
-
 <!-- slide: 4 chapter="1. The problem" -->
 Part one. The problem.
 
-<!-- slide: 5 -->
-Dave Farley likes to say that programming has always had three hard problems. Specify precisely what we want. Verify that we got it. And make progress in small steps.
-
-AI makes producing code cheap. It does nothing for these three problems. If anything, it makes each of them worse.
-
-A prompt is vaguer than a program. A model happily changes more than you asked for. And a thousand lines a minute tempts you into steps that are far too big.
-
-So verification is now the bottleneck.
-
 <!-- slide: 6 -->
-There are two tempting answers, and neither of them works.
+AI makes producing code cheap. Knowing that the code is right is now the bottleneck. There are two tempting answers, and neither of them works.
 
 The first one: let the AI write the tests too. But a test generated from the code can only confirm that the code does what it already does. The intent has to come from somewhere else.
 
-The second one: write the spec in Markdown. But human language hides contradictions and gaps. And when the code ignores the prose, nothing fails. Nothing goes red. A prose specification is just a prompt with a longer word count.
+The second one: write the spec in Markdown. But human language hides contradictions and gaps. And when the code ignores the prose, nothing goes red. A prose specification is just a prompt with a longer word count.
 
 On top of that, models tend to change the code and the tests together. So there is no fixed point.
 
@@ -93,18 +77,9 @@ Part three. Working with Allium.
 <!-- slide: 13 -->
 There are two kinds of tools.
 
-The first is a command line tool, written in Rust. Allium check reports structural problems in a spec. Allium analyse looks for problems in the data flow, and for rules that conflict. And allium plan lists the test obligations that the spec implies. We will use that one a lot.
+The first is a command line tool. Allium check finds structural problems, and allium plan lists the test obligations that the spec implies. We will use plan a lot.
 
-The second is a set of skills for Claude Code. Elicit turns a conversation into a spec. Distill turns existing code into a spec. Tend edits a spec. Propagate turns a spec into tests. Weed finds drift between the spec and the code. And witness checks that a loop has really converged.
-
-<!-- slide: 14 -->
-Together, they form a loop.
-
-Spec first: elicit the spec in a conversation, propagate it into tests, see the tests fail, and then implement. Or code first: distill a spec from the code, review it, and propagate.
-
-Either way, weed checks for drift between the spec and the code. When the requirements change, you tend the spec, and go around again.
-
-It is iterative, not waterfall: one rule at a time. You stop when a fresh session says there is nothing more to do.
+The second is a set of skills for Claude Code. Elicit turns a conversation into a spec. Tend edits it. Propagate turns it into tests. The others work from existing code, and check for drift.
 
 <!-- slide: 15 -->
 Why does this work? Because the LLM talks back.
@@ -119,7 +94,7 @@ The spec becomes the fixed point that stops the whack-a-mole loop.
 Time for the first demo. We specify a tiny warehouse with Allium.
 
 <!-- slide: 17 -->
-We use Claude Code with the Allium plugin, in a small Scala project. We ask the elicit skill for a spec. Then we read the spec, check it with the command line tool, and ask for the plan.
+We use Claude Code with the Allium plugin, in a small Scala project. We ask the elicit skill for a spec. Then we read the spec, and ask the command line tool for the plan.
 
 The AI writes a slightly different spec every time, and that is fine.
 
@@ -144,9 +119,6 @@ Here is the spec it wrote: the entity, two rules with their preconditions and ou
 
 Your spec will look a bit different. And in an interactive session, elicit asks you questions first.
 
-<!-- demo: d1-check -->
-Allium check finds no errors. Its output is JSON; here, we print only the messages. It reports only information: nothing in the spec sends deliveries or shipments yet. That is expected, because we said: no surfaces.
-
 <!-- demo: d1-plan -->
 Then allium plan lists the obligations.
 
@@ -167,7 +139,7 @@ Nothing fails. The spec and the tests drift apart in silence. It is the same pro
 We need the build to enforce the plan, on every commit.
 
 <!-- slide: 20 -->
-That is what Scala Allium does. The gate is a test. It runs the real allium tool, pinned by its checksum, and reads the obligation tags on your tests.
+That is what Scala Allium does. The gate is a test, with no LLM in it. It runs the real allium tool, pinned by its checksum, and reads the obligation tags on your tests.
 
 Each obligation ends in exactly one status. Covered: a test that runs carries its tag. Out of scope: listed in a data file, with a reason. Superseded: replaced by a rule in a later spec. Pending: a known gap. It is reported, but it does not fail the build. A stale pending entry does fail it.
 
@@ -186,7 +158,7 @@ Then the AI writes tagged tests. We register them, and mark one obligation as ou
 We delete a test, and see red again. Then the spec grows, and the gate tells us which tests we owe.
 
 <!-- demo: d2-gate -->
-First, we copy the gate into the project. It is one test suite, about twenty-five lines.
+First, we copy the gate into the project. It is one test suite, under thirty lines.
 
 Find root finds the directory with the specs. A download helper gets the pinned command line tool, and checks its checksum.
 
@@ -204,7 +176,7 @@ Now we ask the propagate skill for munit tests: one test per obligation, each ta
 
 We tell it to skip the entity fields obligation, and not to touch the gate.
 
-Claude reports that all six are covered. But the gate is still red: the suites are not registered yet. The build decides, not the agent's report.
+Claude says its six tests pass, and notes that the gate stays red until we register the suites.
 
 <!-- demo: d2-tests -->
 Here are the tests. Ordinary munit tests, one behaviour each, with a name that says which. The tag is the only link to the spec.
@@ -264,17 +236,22 @@ And the rules for the agent live in the repository, in an agents file: change th
 Let's wrap up.
 
 <!-- slide: 25 -->
-There are trade-offs.
+There are trade-offs. First, can an agent still cheat? Yes, but deleting a test is no longer enough.
 
-The gate checks that a test exists, not that it is good. Deleting a test now fails the build. To get green again, a cheat has to name the obligation: an empty test with the right tag, or a line in the pending file.
+To get green again, a cheat has to name the obligation: an empty test with the right tag, or a line in the pending file. That is a line a reviewer can spot.
 
-That is a line a reviewer can spot, next to the obligation it hides. Review, mutation testing, or the witness skill catch it. Protect the spec folder with code owners.
+So guard the guard. Put code owners on the spec folder and on the gate suite, and make the gate a required check.
+
+<!-- slide: 26 -->
+The gate checks that a test exists, not that it is good. Review, mutation testing, or the witness skill judge the test.
+
+Failure ids count the clauses. Add new clauses at the end, or re-tag, or an old tag can sit on the wrong clause.
 
 And a wrong spec gives wrong tests, consistently.
 
 In return, the spec, the code, and the tests stay three separate legs. And the build tells you the moment one of them is missing.
 
-<!-- slide: 26 -->
+<!-- slide: 27 -->
 Five takeaways.
 
 Specify intent, not implementation, in a language precise enough to argue with.
@@ -291,7 +268,7 @@ To try it, clone the repository of this talk, and run the tests of example two. 
 
 Velocity through clarity.
 
-<!-- slide: 27 -->
+<!-- slide: 28 -->
 Thank you.
 
 The links are on the slide. To find this talk with all its runnable examples, search GitHub for scala allium presentation.

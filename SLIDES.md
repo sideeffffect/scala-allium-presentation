@@ -37,7 +37,7 @@ style: |
 
 ## Specs that the build can hold you to
 
-**scala-allium** — fail the build when a spec obligation has no test
+**scala-allium** — fail the build when a spec obligation has no test and no written reason
 
 <br>
 
@@ -58,7 +58,7 @@ The build is green. Did the code get better? **Nothing in the build can tell.**
 > **This talk:** write the intent down as a spec —
 > and make the build fail when the spec says something that no test checks.
 
-In demo 2, deleting the only test of a rule turns the build **red**.
+In demo 2, deleting the only test of an obligation turns the build **red**.
 
 ---
 ## Five parts and two live demos in 28 minutes
@@ -97,7 +97,7 @@ If anything, it makes each of them worse:
 - a model happily changes more than you asked
 - 1000 lines a minute tempts you into steps far too big
 
-> *Verification is the bottleneck now.*
+**Verification is the bottleneck now.**
 
 ---
 ## AI-written tests and Markdown specs cannot fail the build
@@ -110,7 +110,7 @@ The intent has to come from somewhere else.
 Human language hides contradictions and ambiguities.
 Nothing fails when the code ignores the prose. Nothing goes red.
 
-> *A prose specification is a prompt with a longer word count.*
+**A prose specification is a prompt with a longer word count.**
 
 And LLMs tend to change **code and tests together** — no fixed point.
 
@@ -295,7 +295,7 @@ the same problem as the Markdown spec, one level down.
 > We need the plan to be **enforced by the build**, on every commit.
 
 ---
-## scala-allium: an obligation with no test fails the build
+## scala-allium: an obligation with no test and no reason fails the build
 
 > **The gate is a test.** It runs `allium plan` (a pinned, checksummed CLI) and reads the tags `obligation:<id>` on your tests — the *markers*.
 
@@ -306,6 +306,8 @@ the same problem as the Markdown spec, one level down.
 | **superseded** | replaced by a rule in a later spec (`002-…` replaces part of `001-…`) |
 | **pending** | a known gap — reported, not fatal; a stale entry fails |
 | **missing** | none of the above → **the build fails** |
+
+Unlike `/witness`, the gate needs no LLM: a plain test in every `sbt test`.
 
 <span class="small">Scala 2.13 and 3 · on Maven Central as `com.chilipiper::allium-*` (0.1.1)</span>
 
@@ -320,7 +322,7 @@ the same problem as the Markdown spec, one level down.
 
 **Goal: the build stays red until every obligation has a running test.**
 
-1. add the gate — `ObligationGateSuite.test.scala`, 25 lines → **red**: every obligation missing
+1. add the gate — `ObligationGateSuite.test.scala`, under 30 lines → **red**: every obligation missing
 2. `/allium:propagate` — the AI writes munit tests tagged `obligation:<id>`
 3. register the suites, mark `entity-fields` out of scope → **green**
 4. delete a test → **red**, the message names the obligation and its clause
@@ -346,9 +348,9 @@ An OAuth authorization server: a dozen specs, hundreds of obligations.
 # Wrapping up
 
 ---
-## The gate checks that tests exist, not that they are good
+## A cheat now has to name the obligation
 
-Deleting the only test of an obligation now fails the build. To get green again, a cheat must **name the obligation**:
+Deleting the only test of an obligation fails the build. To get green again:
 
 ```scala
 test("x".tag(obligation("rule-failure.Ship.2"))) {}  // empty, but "covered"
@@ -358,18 +360,23 @@ test("x".tag(obligation("rule-failure.Ship.2"))) {}  // empty, but "covered"
 [{ "spec": "001-stock", "obligation": "rule-failure.Ship.2", "reason": "later" }]
 ```
 
-- **Weak tests** → review, mutation testing, `/witness`
-- **Guard the guard**: CODEOWNERS on `specs/**` and the gate suite; the gate is a required CI check
-- **Failure ids count clauses** — add a `requires:` at the end, or re-tag: an old tag can sit on the wrong clause
-- **Wrong spec → consistently wrong tests**
+**Guard the guard**: CODEOWNERS on `specs/**` and the gate suite; the gate is a required CI check.
 
+---
+## The gate checks that tests exist, not that they are good
+
+- **Weak tests** → review, mutation testing, `/witness`
+- **Failure ids count clauses** → add a `requires:` at the end, or re-tag: an old tag can sit on the wrong clause
+- **Wrong spec** → consistently wrong tests
+
+In return: spec, code and tests stay **three separate legs**.
 ---
 ## Takeaways: intent in a spec, obligations in the build
 
 1. Specify **intent**, not implementation — precise enough to argue with
 2. The LLM drafts the spec and the tests — **you** approve them
 3. `allium plan` turns the spec into **obligations**, named after the rules
-4. **scala-allium** fails the build when an obligation has no test
+4. **scala-allium** fails the build when an obligation has no test and no reason
 5. Every exception is explicit, with a reason
 
 **Try it** — `git clone https://github.com/sideeffffect/scala-allium-presentation`,
