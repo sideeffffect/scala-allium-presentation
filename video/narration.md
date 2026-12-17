@@ -206,7 +206,9 @@ The list of suites is empty for now. The first test runs the plan for every spec
 <!-- demo: d2-red -->
 To keep the output short, the alias T runs the tests, and shows only the lines of the gate.
 
-The build is red. Every obligation is missing. Each message names the spec, the obligation, and the clause.
+The build is red. Seven obligations, none covered, seven missing. Each message names the spec, the obligation, and the clause.
+
+We commit the gate, red as it is.
 
 <!-- demo: d2-propagate -->
 Now we ask the propagate skill for munit tests: one test per obligation, each tagged with its id. The invariant gets a property test.
@@ -214,7 +216,7 @@ Now we ask the propagate skill for munit tests: one test per obligation, each ta
 We tell it to skip the entity fields obligation, and not to touch the gate. The CLAUDE dot md file of the project repeats the rules: never weaken or delete a test to make the gate pass.
 
 <!-- demo: d2-tests -->
-Here are the tests. Ordinary munit tests. The tag is the only link to the spec.
+Here are the tests. Ordinary munit tests, one behaviour each, with a name that says which. The tag is the only link to the spec.
 
 The AI drafts the tests. A human approves them.
 
@@ -223,7 +225,9 @@ Now we register the two suites with the gate.
 
 And we say why the entity fields obligation is out of scope: the Scala case class has the field by construction. The reason goes into a data file that the gate reads.
 
-Green. Six obligations covered, one out of scope, and none missing. We commit.
+We run the tests again.
+
+Green. Six obligations covered, one out of scope, and none missing. The invariant is covered too, by the property test. We commit.
 
 <!-- demo: d2-break -->
 Next week, an agent deletes a test to get a build green. Here, we delete the test for the second precondition of Ship.
@@ -238,13 +242,17 @@ We ask the tend skill to change only the spec.
 <!-- demo: d2-tend-diff -->
 The diff shows a new config value, and a new requires clause on Ship.
 
+Look closely: the new clause comes before the stock check. So the stock check is now clause three, and the gate asks for rule failure, Ship, three. The ids of failure obligations are numbered by clause.
+
 Nobody changed a test, and the build is red. The spec says something new, and the gate knows exactly which tests are owed.
 
 <!-- demo: d2-fix -->
 Finally, we ask Claude to make the gate green: implement the new behaviour, and cover the new obligations with tagged tests.
 
+It may change the code and the tests, but not the gate.
+
 <!-- demo: d2-fix-result -->
-Green again.
+Green again. Claude implemented the limit, tested the new clause and the config default, and moved the old tag from clause two to clause three.
 
 The spec, the code, and the tests: the AI changed two of them, and the third one held. That is the stool with three legs.
 

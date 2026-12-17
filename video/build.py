@@ -41,6 +41,7 @@ FPS = 30
 SR = 24000  # Kokoro's sample rate
 LEAD, TAIL = 0.5, 0.9  # silence around each segment, seconds
 SENTENCE_PAUSE, PARAGRAPH_PAUSE = 0.30, 0.65
+MAX_SPEEDUP = 1.25  # of a terminal clip
 
 # How to say what is written. Applied to the spoken text only; subtitles keep the written form.
 SAY = [
@@ -251,10 +252,14 @@ def build_segment(i: int, seg: Segment, audio: np.ndarray) -> tuple[Path, float]
     else:
         clip = CLIPS / f"{seg.ref}.mp4"
         c = duration(clip)
+        # a clip much longer than its narration plays a little faster, so the voice does not stop for long
+        speed = min(MAX_SPEEDUP, max(1.0, (c + 0.5) / (a + 1.0)))
+        c /= speed
         d = max(a, c + 0.5)
         sf.write(wav, np.concatenate([audio, silence(d - a)]), SR)
         inputs = ["-i", clip]
-        vf = f"scale=1920:1080,tpad=stop_mode=clone:stop_duration={d - c + 1:.3f},format=yuv420p"
+        vf = (f"setpts=PTS/{speed:.4f},scale=1920:1080,"
+              f"tpad=stop_mode=clone:stop_duration={d - c + 1:.3f},format=yuv420p")
         extra = []
     run("ffmpeg", "-y", "-v", "error", *inputs, "-i", wav, "-vf", vf, "-t", f"{d:.3f}",
         "-map", "0:v", "-map", "1:a", *ENC, *extra, mp4)

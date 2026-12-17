@@ -31,8 +31,11 @@ The Kokoro model (~350 MB) is downloaded to `~/.cache/kokoro-onnx` on the first 
 - Every recording starts from a fresh project: `demos/setup.sh /var/tmp/allium-demo`. The directory is outside
   `$HOME` because munit prints absolute paths.
 - The tapes run in order, on the same project: each step builds on the one before, as in the live demo.
-- `ai` is a shell function for `claude -p … --permission-mode acceptEdits`. The tape hides the wait while Claude
-  works (VHS `Hide` / `Wait` / `Show`); `time` prints how long it really took.
+- `ai` is a shell function for `claude -p … --permission-mode acceptEdits`, with only the Allium plugin
+  (`--setting-sources project,local --plugin-dir …`): your personal settings and `~/.claude/CLAUDE.md` stay out of
+  the video. The tape hides the wait while Claude works (VHS `Hide` / `Wait` / `Show`); `time` prints how long it
+  really took.
 - `t` runs `scala-cli test .` and keeps only the lines of the gate.
-- The AI writes different code each time. Look at the result before you publish it, and record again if a step
-  went wrong.
+- The AI writes different code each time. After `--record`, look at the clips, and make the narration of the
+  demo clips (`d1-*`, `d2-*`) say what the recording shows: the current text describes one recording, where the
+  new `requires` clause went in before the stock check and renumbered `rule-failure.Ship.2` to `Ship.3`.
