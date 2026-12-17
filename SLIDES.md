@@ -53,8 +53,8 @@ style: |
 | 3 | **Working with Allium** — the CLI, the skills, the loop | 3 |
 | ▶ | **Live demo 1** — specify a warehouse with Allium | 6 |
 | 4 | **The gap** — and the scala-allium obligation gate | 4 |
-| ▶ | **Live demo 2** — capture the spec in tests with scala-allium | 9 |
-| 5 | Wrapping up | 1 |
+| ▶ | **Live demo 2** — capture the spec in tests with scala-allium | 8 |
+| 5 | Lessons from production, wrapping up | 2 |
 
 Demo scripts: `demos/` · all code on the slides runs: `examples/`
 
@@ -375,14 +375,34 @@ Scala 2.13 and 3 · published on Maven Central as `com.chilipiper::allium-*` (0.
 
 ---
 
-## In a real service
+## Lessons from a production service
 
-At Chili Piper, the Edge API's OAuth for MCP:
+An OAuth authorization server, specified and tested this way: a dozen specs, hundreds of obligations.
 
-- **12 specs**, one per feature increment (`001-mcp-oauth-oidc` … ), numbered
-- later specs **supersede** rules of earlier ones → `superseded.json` keeps the history honest
-- obligations are covered by Gherkin scenarios; the gate is a test, so it runs in CI on every PR
-- an agent that adds a `requires:` clause without a scenario gets a red build — and the message says which scenario to write
+- **One spec per feature increment**: `001-…`, `002-…`. A later spec adds rules with `use`, or
+  *supersedes* a rule; `superseded.json` is the record the gate reads
+- **The spec wins.** Allium spec > prose docs > code. The prose and the code are derived; fix the spec first
+- **Red first.** A new scenario must fail before the code changes, or it tests nothing
+- **Never narrow a guarantee to match the code.** Write an `open question` instead: `allium check` lists it
+- **`rule-failure.R.N` renumbers** when a `requires` clause is inserted: treat it as a rename; the gate catches stale tags
+- **Shape obligations can matter.** `entity_fields` stayed in scope: a field once existed only in the spec
+
+---
+
+## The agent's rules live in the repo
+
+`AGENTS.md` / `CLAUDE.md` next to the specs and the features:
+
+| Step | Who |
+|---|---|
+| change behaviour: spec first | `/allium:tend` |
+| list the new obligations, write a scenario per id, see it **fail** | `allium plan`, the gate |
+| make it pass | `/allium:weed` in *update code* mode |
+| confirm no drift | `/allium:weed` in *check* mode |
+| does each scenario really fail **exactly** clause N? | an AI reviewer, blocking comments |
+
+The gate checks the mechanical part: every obligation has a running test.
+Review checks what it cannot: that the test really tests it.
 
 ```mermaid
 flowchart LR
@@ -408,7 +428,7 @@ flowchart LR
 - **Obligations are as good as the spec.** Wrong spec → wrong tests, consistently.
 - **Allium semantics are checked by the LLM**, not a compiler. `check` / `analyse` / `plan` are structural.
 - **The CLI moves fast** (3.x). scala-allium pins releases and checksums; upgrading is a version bump.
-- **Shape obligations** (`entity_fields`, …) are noise in a typed language → out of scope.
+- **Out of scope needs a reason that holds.** `entity_fields` is often given by the type system — but not always.
 
 What you get: the spec, the code and the tests stay **three separate legs** —
 and the build tells you the moment one of them is missing.
@@ -627,9 +647,9 @@ invariant NonNegativeStock broken by step 3 (Ship(6))
 | `invariant` kept by the code | **property**: `InvariantProperty` in memory |
 | `invariant` kept only by the database (unique index) | one example on the real store |
 | `temporal` | example with a controlled clock ("When 10 minutes pass") |
-| surface `@guarantee`, `surface_*` | example at the boundary (HTTP / MCP) |
+| surface `@guarantee`, `surface_*` | example at the boundary (HTTP, CLI, UI) |
 | contract `@invariant` | Scenario Outline with known answers + format laws |
-| `entity_fields`, `sum_type_variant` | the compiler → **out of scope** |
+| `entity_fields`, `sum_type_variant` | the compiler → **out of scope**, if the type and the spec cannot drift |
 
 Prefer Gherkin for all of them: one tag syntax, the claim next to the rule.
 The **step** picks the technique (example, property, clock, vectors).

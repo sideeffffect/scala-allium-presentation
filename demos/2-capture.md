@@ -169,4 +169,4 @@ git diff --stat
 | `/allium:propagate` is slow or writes tests that do not compile | `cp ~/Projects/scala-allium-presentation/examples/02-munit-gate/WarehouseSuite.test.scala .` (needs the spec of the fallback in demo 1, and package `stock`); register `List(stock.WarehouseSuite())`; for the invariant, copy `specs/plan/pending.json` from the same example |
 | no network on stage | `./demos/setup.sh` downloaded everything; scala-cli works offline from its cache (`scala-cli --offline test .`) |
 | the gate passes when it should fail | `suites` is empty or lists the wrong class: the gate sees only the suites you give it |
-| step 6 takes too long | skip it; show the slide "In a real service" instead |
+| step 6 takes too long | skip it; show the slide "The agent's rules live in the repo" instead |
