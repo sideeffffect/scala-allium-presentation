@@ -121,7 +121,7 @@ Left terminal:
 
 ```text
 /allium:tend In specs/001-stock.allium: a single shipment may not be larger than a configurable maximum,
-100 by default. Change only the spec, run allium check, and stop.
+100 by default. Add the new requires clause after the existing ones of that rule. Change only the spec, run allium check, and stop.
 ```
 
 Show the diff (`git diff specs/`): a `config { max_shipment…: Integer = 100 }` and a new `requires:` on the
@@ -142,6 +142,13 @@ The config name and the counts depend on the spec from demo 1; with the fallback
 
 > "Nobody changed a test, and the build is red. The spec says something new, and the gate knows which tests
 > are owed."
+
+Why "after the existing ones": failure ids count the `requires:` clauses. A clause inserted in the middle
+renumbers the old ones, and an old tag then silently covers the new clause.
+
+```bash
+git add -A && git commit -qm "spec: max shipment"   # so the final diff shows only code and tests
+```
 
 Left terminal:
 

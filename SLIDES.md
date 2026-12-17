@@ -145,8 +145,8 @@ A statement of intent that is
 
 <span class="small">Quotes: Henry Garner on Developer Voices.</span>
 
-<span class="small">`juxt.github.io/allium` · named after the onion family, like Cucumber / Gherkin:
-*"may produce tears during the peeling, but never at the table"*</span>
+<span class="small">`juxt.github.io/allium` · a plant name, like Cucumber and Gherkin: Allium is the onion family.
+The README: *"may produce tears during the peeling, but never at the table"*</span>
 
 ---
 ## A whole spec fits on one slide: a tiny warehouse
@@ -324,7 +324,7 @@ the same problem as the Markdown spec, one level down.
 2. `/allium:propagate` — the AI writes munit tests tagged `obligation:<id>`
 3. register the suites, mark `entity-fields` out of scope → **green**
 4. delete a test → **red**, the message names the obligation and its clause
-5. `/allium:tend` — *"a shipment may not exceed a configurable maximum"* → **red**: 2 new obligations
+5. `/allium:tend` — *"a shipment may not exceed a configurable maximum"* → **red**: 2 new obligations, named
 6. *"make the gate green"* → the AI implements and tests → **green**
 
 <span class="small">Script: `demos/2-capture.md`. If the demo fails: the backup slides show the code of each step.</span>
@@ -358,7 +358,8 @@ test("x".tag(obligation("rule-failure.Ship.2"))) {}  // empty, but "covered"
 { "spec": "001-stock", "obligation": "rule-failure.Ship.2", "reason": "later" }
 ```
 
-- **Weak tests** → review, mutation testing, `/witness`; guard `specs/**` with CODEOWNERS
+- **Weak tests** → review, mutation testing, `/witness`
+- **Guard the guard**: CODEOWNERS on `specs/**` and the gate suite; the gate is a required CI check
 - **Wrong spec → consistently wrong tests**
 
 ---
@@ -371,7 +372,7 @@ test("x".tag(obligation("rule-failure.Ship.2"))) {}  // empty, but "covered"
 5. Every exception is explicit, with a reason
 
 **Try it** — `git clone https://github.com/sideeffffect/scala-allium-presentation`,
-`cd examples/02-munit-gate && scala-cli test .` → green. Delete one `.tag(…)`, run again → **red**.
+`cd scala-allium-presentation/examples/02-munit-gate && scala-cli test .` → green. Delete one `.tag(…)`, run again → **red**.
 
 > *Velocity through clarity.*
 

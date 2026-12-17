@@ -71,7 +71,7 @@ It is LLM native. As Henry Garner from Juxt puts it, there is no runtime except 
 
 It is more rigorous than prose, and less formal than TLA plus. And a spec is typically five to fifty percent of the size of the code it describes.
 
-And the name? Allium is the onion family, like Cucumber and Gherkin. It may produce tears during the peeling, but never at the table.
+And the name? Like Cucumber and Gherkin, it is a plant: Allium is the onion family. As the read me says, it may produce tears during the peeling, but never at the table.
 
 <!-- slide: 10 -->
 Here is a complete spec for a tiny warehouse.
@@ -131,7 +131,7 @@ We use Claude Code with the Allium plugin, in a small Scala project. We ask the 
 
 The AI writes a slightly different spec every time, and that is fine.
 
-For this recording, I give all the answers in one prompt, and I run Claude Code in headless mode. In the terminal, the command A I runs Claude Code without its interactive screen, and lets it edit files.
+For this recording, I give all the answers in one prompt, to a headless Claude Code.
 
 <!-- demo: d1-start -->
 Here is the starting point: a small Scala CLI project.
@@ -153,7 +153,7 @@ Here is the spec it wrote: the entity, two rules with their preconditions and ou
 Your spec will look a bit different. And in an interactive session, elicit asks you questions first.
 
 <!-- demo: d1-check -->
-Allium check keeps the spec honest. Its output is JSON; here, we print only the messages. It reports only information: nothing in the spec sends deliveries or shipments yet. That is expected, because we said: no surfaces.
+Allium check finds no errors. Its output is JSON; here, we print only the messages. It reports only information: nothing in the spec sends deliveries or shipments yet. That is expected, because we said: no surfaces.
 
 <!-- demo: d1-plan -->
 Then allium plan lists the obligations.
@@ -196,7 +196,7 @@ We delete a test, and see red again. Then the spec grows, and the gate tells us 
 <!-- demo: d2-gate -->
 First, we copy the gate into the project. It is one test suite, about twenty-five lines.
 
-Find root finds the directory with the specs. Allium CLI dot download gets the pinned command line tool, and checks its checksum.
+Find root finds the directory with the specs. A download helper gets the pinned command line tool, and checks its checksum.
 
 The list of suites is empty for now. The first test runs the plan for every spec, and reconciles it with the tags. The second test runs allium check, as a test.
 
@@ -210,7 +210,7 @@ We commit the gate, red as it is.
 <!-- demo: d2-propagate -->
 Now we ask the propagate skill for munit tests: one test per obligation, each tagged with its id. The invariant gets a property test.
 
-We tell it to skip the entity fields obligation, and not to touch the gate. The CLAUDE dot md file of the project repeats the rules: never weaken or delete a test to make the gate pass.
+We tell it to skip the entity fields obligation, and not to touch the gate. The project's rules file for Claude repeats the rules: never weaken or delete a test to make the gate pass.
 
 <!-- demo: d2-tests -->
 Here are the tests. Ordinary munit tests, one behaviour each, with a name that says which. The tag is the only link to the spec.
@@ -234,16 +234,14 @@ Red. The gate names the spec, the obligation, and the requires clause that no te
 <!-- demo: d2-tend -->
 Now the requirements change. A single shipment may not be larger than a configurable maximum, one hundred by default.
 
-We ask the tend skill to change only the spec.
+We ask the tend skill to change only the spec, and to add the new clause after the existing ones. Failure ids count the clauses, so a clause in the middle would renumber the old ones.
 
 <!-- demo: d2-tend-diff -->
-The diff shows a new config value, and a new requires clause on Ship.
+The diff shows a new config value, and a third requires clause on Ship.
 
-Look closely: the new clause comes before the stock check. So the stock check is now clause three, and the gate asks for rule failure, Ship, three. The ids of failure obligations are numbered by clause.
+Nobody changed a test, and the build is red. Two obligations are missing: the default of the new config value, and the third failure case of Ship, the new limit. The spec says something new, and the gate names exactly the tests that are owed.
 
-And notice what did not happen: the old tag Ship two still exists, so it now counts for the new clause. The gate cannot see that. Review has to.
-
-Nobody changed a test, and the build is red. The spec says something new, and the gate knows exactly which tests are owed.
+We commit the spec change on its own.
 
 <!-- demo: d2-fix -->
 Finally, we ask Claude to make the gate green: implement the new behaviour, and cover the new obligations with tagged tests.
@@ -251,7 +249,7 @@ Finally, we ask Claude to make the gate green: implement the new behaviour, and 
 It may change the code and the tests, but not the gate.
 
 <!-- demo: d2-fix-result -->
-Green again. As Claude reported, it implemented the limit, tested the new clause and the config default, and moved the old tag from clause two to clause three. The spec in the diff stat is the change from tend, which we did not commit.
+Green again. Claude implemented the limit, and added two tagged tests: one for the new clause, one for the config default. The diff touches only the code and the tests.
 
 The spec, the code, and the tests: the AI changed two of them, and the third one held. That is the stool with three legs.
 
