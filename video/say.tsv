@@ -1,0 +1,7 @@
+# regex<TAB>spoken form. Applied to speech only; subtitles keep the written text. Generic fixes are in build.py.
+\bmunit\b	M unit
+\bSHA 256\b	shaa two fifty-six
+\bScala 2\.13\b	Skahla two thirteen
+\bTLA plus\b	T L A plus
+\bCLAUDE dot md\b	Claude dot M D
+\bdistill\b	distil

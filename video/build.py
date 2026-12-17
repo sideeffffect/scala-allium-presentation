@@ -2,12 +2,21 @@
 # requires-python = ">=3.11"
 # dependencies = ["kokoro-onnx>=0.4", "soundfile", "numpy"]
 # ///
-"""Builds out/video/scala-allium.mp4: slides + terminal demo + a synthetic voiceover.
+"""Builds out/video/<name>.mp4 from slide PNGs + VHS terminal clips + a Kokoro voiceover.
 
-    uv run video/build.py            # uses the recorded clips in out/video/clips, records missing ones
-    uv run video/build.py --record   # records the whole terminal demo again (runs Claude Code)
+Copy to <repo>/video/build.py. Run from anywhere:
+    uv run video/build.py                 # records missing clips, reuses the rest
+    uv run video/build.py --record        # records every terminal clip again
+    uv run video/build.py --only 'd2-.*'  # preview: only matching segments -> out/video/preview.mp4
+    uv run video/build.py --voice am_michael --speed 1.05
 
-See video/README.md for what it needs.
+Project inputs (all under <repo>/video/ unless noted):
+    narration.md   voiceover script with markers (see SKILL.md)
+    tapes/*.tape   one VHS scene per `demo:` marker (body only; header is added here)
+    demo-env.sh    optional: sourced (hidden) before each tape; {demo} and {repo} are substituted
+    setup.sh       optional: `setup.sh <demo-dir>` creates a fresh demo project before recording
+    say.tsv        optional: `regex<TAB>spoken form` pronunciation fixes, applied to speech only
+    ../out/slides/slide.NNN.png   1920x1080 slide images (render-slides.scala -- --png)
 """
 
 import argparse
@@ -29,85 +38,23 @@ ROOT = Path(__file__).resolve().parent.parent
 VIDEO = ROOT / "video"
 OUT = ROOT / "out" / "video"
 SLIDES = ROOT / "out" / "slides"
-CLIPS = OUT / "clips"
-TTS = OUT / "tts"
-SEGMENTS = OUT / "segments"
-WORK = OUT / "work"
-DEMO_DIR = Path("/var/tmp/allium-demo")  # outside $HOME: munit prints absolute paths
+CLIPS, TTS, SEGMENTS, WORK = OUT / "clips", OUT / "tts", OUT / "segments", OUT / "work"
+# Outside $HOME so tools that print absolute paths do not leak the username into the video.
+DEMO_DIR = Path(os.environ.get("DEMO_DIR", f"/var/tmp/{ROOT.name}-demo"))
 MODEL_DIR = Path(os.environ.get("KOKORO_DIR", Path.home() / ".cache" / "kokoro-onnx"))
 MODEL_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 
-FPS = 30
-SR = 24000  # Kokoro's sample rate
+FPS, SR = 30, 24000  # SR = Kokoro's sample rate
 LEAD, TAIL = 0.5, 0.9  # silence around each segment, seconds
 SENTENCE_PAUSE, PARAGRAPH_PAUSE = 0.30, 0.65
-MAX_SPEEDUP = 1.25  # of a terminal clip
+MAX_SPEEDUP = 1.25  # max playback speed-up of a terminal clip longer than its narration
 
-# How to say what is written. Applied to the spoken text only; subtitles keep the written form.
+# Generic fixes for Kokoro (espeak) + English tech talk. Project fixes go in video/say.tsv.
 SAY = [
-    (r"\bLLM\b", "L L M"),
-    (r"\bLLMs\b", "L L Ms"),
-    (r"\bA I\b", "A.I."),
-    (r"\bAI\b", "A.I."),
-    (r"\bCLI\b", "C L I"),
-    (r"\bmunit\b", "M unit"),
-    (r"\bSHA 256\b", "shaa two fifty-six"),
-    (r"\bScala 2\.13\b", "Scala two thirteen"),
-    (r"\bTLA plus\b", "T L A plus"),
-    (r"\bCLAUDE dot md\b", "Claude dot M D"),
-    (r"\bOAuth\b", "oh auth"),
-    (r"\bJuxt\b", "Juxt"),
-    (r"\bid\b", "I D"),
-    (r"\bids\b", "I Ds"),
-    (r"\bdistill\b", "distil"),
-    (r"\bScala\b", "Skahla"),  # not "Skayla"
-    (r"\bscala\b", "skahla"),
+    (r"\bLLMs\b", "L L Ms"), (r"\bLLM\b", "L L M"), (r"\bAI\b", "A.I."), (r"\bCLI\b", "C L I"),
+    (r"\bAPI\b", "A P I"), (r"\bAPIs\b", "A P Is"), (r"\bOAuth\b", "oh auth"), (r"\bJSON\b", "jay son"),
+    (r"\bid\b", "I D"), (r"\bids\b", "I Ds"), (r"\bScala\b", "Skahla"), (r"\bscala\b", "skahla"),
 ]
-
-
-@dataclass
-class Segment:
-    kind: str  # "slide" | "demo"
-    ref: str  # page number or tape name
-    paragraphs: list[list[str]]  # paragraphs of sentences
-
-
-def run(*cmd, **kw):
-    print("+", " ".join(str(c) for c in cmd)[:200], flush=True)
-    return subprocess.run([str(c) for c in cmd], check=True, **kw)
-
-
-def parse_narration() -> list[Segment]:
-    segments: list[Segment] = []
-    text = (VIDEO / "narration.md").read_text()
-    for m in re.finditer(r"<!-- (slide|demo): (\S+) -->\n(.*?)(?=<!-- (?:slide|demo):|\Z)", text, re.S):
-        paragraphs = []
-        for para in re.split(r"\n\s*\n", m.group(3).strip()):
-            para = " ".join(para.split())
-            if para:
-                paragraphs.append([s for s in re.split(r"(?<=[.!?])\s+", para) if s])
-        segments.append(Segment(m.group(1), m.group(2), paragraphs))
-    return segments
-
-
-def spoken(sentence: str) -> str:
-    for pattern, repl in SAY:
-        sentence = re.sub(pattern, repl, sentence)
-    return sentence
-
-
-# ---------- slides ----------
-
-
-def ensure_slides(segments):
-    pages = [int(s.ref) for s in segments if s.kind == "slide"]
-    newest = max(p.stat().st_mtime for p in [ROOT / "SLIDES.md", ROOT / "render-slides.scala"])
-    pngs = [SLIDES / f"slide.{p:03d}.png" for p in pages]
-    if not all(p.exists() and p.stat().st_mtime > newest for p in pngs):
-        run("scala-cli", "run", "render-slides.scala", "--", "--png", cwd=ROOT)
-
-
-# ---------- terminal demo ----------
 
 TAPE_HEADER = """\
 Set Shell bash
@@ -121,50 +68,98 @@ Set Framerate {fps}
 Set WindowBar Colorful
 Set CursorBlink false
 Hide
-Type "source {env} && clear"
+Type "{source}clear"
 Enter
 Sleep 500ms
 Show
 Sleep 600ms
 """
 
-DEMO_ENV = """\
-cd {demo}
-export PATH="$HOME/.cache/allium-cli/3.10.0:$PATH"
-export PS1='\\[\\e[1;32m\\]$\\[\\e[0m\\] '
-export SNIPPETS={repo}/demos/snippets
-# Claude Code, headless, with only the Allium plugin (no personal settings), allowed to edit files and run the
-# build and the allium CLI
-ai() {{ claude -p "$*" --setting-sources project,local --strict-mcp-config --plugin-dir {plugin} \\
-  --permission-mode acceptEdits --allowedTools Read Grep Glob \\
-  'Bash(scala-cli *)' 'Bash(allium *)' 'Bash(git diff*)' 'Bash(git status*)' 2>/dev/null; }}
-alias t='scala-cli test . 2>&1 | grep -E "^specs/|^001-stock|==> |finished:"'
-"""
+
+@dataclass
+class Segment:
+    kind: str  # "slide" | "demo"
+    ref: str  # page number or tape name
+    chapter: str | None
+    paragraphs: list[list[str]]
+
+
+def run(*cmd, **kw):
+    print("+", " ".join(str(c) for c in cmd)[:200], flush=True)
+    return subprocess.run([str(c) for c in cmd], check=True, **kw)
+
+
+def parse_narration() -> tuple[str, list[Segment]]:
+    text = (VIDEO / "narration.md").read_text()
+    title = (re.search(r"^title:\s*(.+)$", text, re.M) or [None, ROOT.name])[1].strip()
+    segments = []
+    marker = r"<!-- (slide|demo): (\S+)(?: chapter=\"([^\"]+)\")? -->"
+    for m in re.finditer(marker + r"\n(.*?)(?=<!-- (?:slide|demo):|\Z)", text, re.S):
+        paragraphs = []
+        for para in re.split(r"\n\s*\n", m.group(4).strip()):
+            para = " ".join(para.split())
+            if para:
+                paragraphs.append([s for s in re.split(r"(?<=[.!?])\s+", para) if s])
+        segments.append(Segment(m.group(1), m.group(2), m.group(3), paragraphs))
+    return title, segments
+
+
+def say_rules():
+    rules = list(SAY)
+    f = VIDEO / "say.tsv"
+    if f.exists():
+        for line in f.read_text().splitlines():
+            if line.strip() and not line.startswith("#"):
+                pat, repl = line.split("\t", 1)
+                rules.insert(0, (pat, repl))  # project rules win
+    return rules
+
+
+def spoken(sentence: str, rules) -> str:
+    for pattern, repl in rules:
+        sentence = re.sub(pattern, repl, sentence)
+    return sentence
+
+
+# ---------- slides ----------
+
+
+def ensure_slides(segments):
+    pages = [int(s.ref) for s in segments if s.kind == "slide"]
+    if not pages:
+        return
+    sources = [p for p in [ROOT / "SLIDES.md", ROOT / "render-slides.scala"] if p.exists()]
+    newest = max((p.stat().st_mtime for p in sources), default=0)
+    pngs = [SLIDES / f"slide.{p:03d}.png" for p in pages]
+    if not all(p.exists() and p.stat().st_mtime > newest for p in pngs):
+        run("scala-cli", "run", "render-slides.scala", "--", "--png", cwd=ROOT)
+
+
+# ---------- terminal demo ----------
 
 
 def record_demo(segments, force: bool):
     names = [s.ref for s in segments if s.kind == "demo"]
-    if not force and all((CLIPS / f"{n}.mp4").exists() for n in names):
+    todo = names if force else [n for n in names if not (CLIPS / f"{n}.mp4").exists()]
+    if not todo:
         return
-    for tool in ["vhs", "ttyd", "claude", "scala-cli", "jq"]:
+    for tool in ["vhs", "ttyd", "ffmpeg"]:
         if not shutil.which(tool):
             sys.exit(f"`{tool}` is not on PATH (needed to record the demo)")
     CLIPS.mkdir(parents=True, exist_ok=True)
     WORK.mkdir(parents=True, exist_ok=True)
-    # the demo is one story: every recording starts again from a fresh project
-    run(ROOT / "demos" / "setup.sh", DEMO_DIR)
-    env = WORK / "demo-env.sh"
-    plugins = sorted((Path.home() / ".claude/plugins/cache/juxt-plugins/allium").glob("*"),
-                     key=lambda p: [int(x) for x in re.findall(r"\d+", p.name)])
-    if not plugins:
-        sys.exit("the Allium plugin is not installed: claude plugin install allium@juxt-plugins")
-    env.write_text(DEMO_ENV.format(demo=DEMO_DIR, repo=ROOT, plugin=plugins[-1]))
-    for n in names:
+    if force and (VIDEO / "setup.sh").exists():
+        # the demo is one story: a full recording starts again from a fresh project
+        run("bash", VIDEO / "setup.sh", DEMO_DIR)
+    source = ""
+    if (VIDEO / "demo-env.sh").exists():
+        env = WORK / "demo-env.sh"
+        env.write_text((VIDEO / "demo-env.sh").read_text().replace("{demo}", str(DEMO_DIR)).replace("{repo}", str(ROOT)))
+        source = f"source {env} && "
+    for n in todo:
         tape = WORK / f"{n}.tape"
-        tape.write_text(TAPE_HEADER.format(fps=FPS, env=env) + (VIDEO / "tapes" / f"{n}.tape").read_text())
+        tape.write_text(TAPE_HEADER.format(fps=FPS, source=source) + (VIDEO / "tapes" / f"{n}.tape").read_text())
         run("vhs", "-q", tape, "-o", CLIPS / f"{n}.mp4")
-    log = subprocess.run(["git", "log", "--oneline"], cwd=DEMO_DIR, capture_output=True, text=True).stdout
-    print("demo history:\n" + log)
 
 
 # ---------- voice ----------
@@ -186,10 +181,10 @@ def kokoro():
     return _kokoro
 
 
-def say(sentence: str, voice: str, speed: float) -> np.ndarray:
-    text = spoken(sentence)
+def say(sentence: str, voice: str, speed: float, rules=None) -> np.ndarray:
+    text = spoken(sentence, rules if rules is not None else say_rules())
     key = hashlib.sha256(json.dumps([text, voice, speed]).encode()).hexdigest()[:16]
-    f = TTS / f"{key}.wav"
+    f = TTS / f"{key}.wav"  # cache per sentence: editing one sentence re-synthesises only that one
     if not f.exists():
         TTS.mkdir(parents=True, exist_ok=True)
         audio, sr = kokoro().create(text, voice=voice, speed=speed, lang="en-us")
@@ -203,18 +198,16 @@ def silence(seconds: float) -> np.ndarray:
     return np.zeros(int(seconds * SR), dtype=np.float32)
 
 
-def narrate(seg: Segment, voice: str, speed: float):
-    """Audio of a segment, and (start, end, text) of each sentence, relative to the segment."""
+def narrate(seg: Segment, voice: str, speed: float, rules):
+    """Audio of a segment, and (start, end, text) of each sentence relative to the segment."""
     parts, cues, t = [silence(LEAD)], [], LEAD
     for pi, para in enumerate(seg.paragraphs):
-        if pi:
-            parts.append(silence(PARAGRAPH_PAUSE - SENTENCE_PAUSE))
-            t += PARAGRAPH_PAUSE - SENTENCE_PAUSE
         for si, sentence in enumerate(para):
             if pi or si:
-                parts.append(silence(SENTENCE_PAUSE))
-                t += SENTENCE_PAUSE
-            a = say(sentence, voice, speed)
+                gap = PARAGRAPH_PAUSE if si == 0 else SENTENCE_PAUSE
+                parts.append(silence(gap))
+                t += gap
+            a = say(sentence, voice, speed, rules)
             cues.append((t, t + len(a) / SR, sentence))
             parts.append(a)
             t += len(a) / SR
@@ -226,10 +219,8 @@ def narrate(seg: Segment, voice: str, speed: float):
 
 
 def duration(path: Path) -> float:
-    out = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
-        capture_output=True, text=True, check=True,
-    ).stdout
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                         capture_output=True, text=True, check=True).stdout
     return float(out)
 
 
@@ -239,27 +230,22 @@ ENC = ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420
 
 def build_segment(i: int, seg: Segment, audio: np.ndarray) -> tuple[Path, float]:
     SEGMENTS.mkdir(parents=True, exist_ok=True)
-    wav = SEGMENTS / f"{i:03d}.wav"
-    mp4 = SEGMENTS / f"{i:03d}.mp4"
+    wav, mp4 = SEGMENTS / f"{i:03d}.wav", SEGMENTS / f"{i:03d}.mp4"
     a = len(audio) / SR
     if seg.kind == "slide":
         d = a
         sf.write(wav, audio, SR)
-        src = SLIDES / f"slide.{int(seg.ref):03d}.png"
-        inputs = ["-loop", "1", "-framerate", str(FPS), "-i", src]
-        vf = "scale=1920:1080,format=yuv420p"
-        extra = ["-tune", "stillimage"]
+        inputs = ["-loop", "1", "-framerate", str(FPS), "-i", SLIDES / f"slide.{int(seg.ref):03d}.png"]
+        vf, extra = "scale=1920:1080,format=yuv420p", ["-tune", "stillimage"]
     else:
         clip = CLIPS / f"{seg.ref}.mp4"
         c = duration(clip)
-        # a clip much longer than its narration plays a little faster, so the voice does not stop for long
         speed = min(MAX_SPEEDUP, max(1.0, (c + 0.5) / (a + 1.0)))
         c /= speed
-        d = max(a, c + 0.5)
+        d = max(a, c + 0.5)  # narration longer than the clip -> freeze the last frame
         sf.write(wav, np.concatenate([audio, silence(d - a)]), SR)
         inputs = ["-i", clip]
-        vf = (f"setpts=PTS/{speed:.4f},scale=1920:1080,"
-              f"tpad=stop_mode=clone:stop_duration={d - c + 1:.3f},format=yuv420p")
+        vf = f"setpts=PTS/{speed:.4f},scale=1920:1080,tpad=stop_mode=clone:stop_duration={d - c + 1:.3f},format=yuv420p"
         extra = []
     run("ffmpeg", "-y", "-v", "error", *inputs, "-i", wav, "-vf", vf, "-t", f"{d:.3f}",
         "-map", "0:v", "-map", "1:a", *ENC, *extra, mp4)
@@ -271,45 +257,40 @@ def srt_time(t: float) -> str:
     return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
 
 
-CHAPTERS = {  # first page of each part
-    "1": "Allium + Scala", "3": "1. The problem", "7": "2. What is Allium?", "11": "3. Working with Allium",
-    "15": "Live demo 1: specify", "18": "4. The gap scala-allium closes", "22": "Live demo 2: capture",
-    "36": "Gherkin and invariants", "24": "5. Lessons from production", "26": "Wrapping up",
-}
-
-
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--record", action="store_true", help="record the terminal demo again")
+    ap.add_argument("--record", action="store_true", help="record every terminal clip again")
     ap.add_argument("--voice", default="af_heart")
-    ap.add_argument("--speed", type=float, default=1.0)
-    ap.add_argument("--only", help="build only segments whose ref matches this regex (for previews)")
+    ap.add_argument("--speed", type=float, default=0.9)  # Kokoro at 1.0 speaks ~185 wpm: too fast
+    ap.add_argument("--only", help="build only segments whose ref fully matches this regex (preview)")
+    ap.add_argument("--name", default=ROOT.name, help="output file name (without .mp4)")
     args = ap.parse_args()
 
-    segments = parse_narration()
+    title, segments = parse_narration()
     if args.only:
         segments = [s for s in segments if re.fullmatch(args.only, s.ref)]
     ensure_slides(segments)
     record_demo(segments, args.record)
+    rules = say_rules()
 
     files, cues, chapters, t = [], [], [], 0.0
     for i, seg in enumerate(segments):
-        audio, seg_cues = narrate(seg, args.voice, args.speed)
+        audio, seg_cues = narrate(seg, args.voice, args.speed, rules)
         mp4, d = build_segment(i, seg, audio)
         files.append(mp4)
         cues += [(t + s, t + e, txt) for s, e, txt in seg_cues]
-        if seg.kind == "slide" and seg.ref in CHAPTERS:
-            chapters.append((t, CHAPTERS[seg.ref]))
-        print(f"  {seg.kind} {seg.ref}: {d:.1f}s", flush=True)
+        if seg.chapter:
+            chapters.append((t, seg.chapter))
+        print(f"  {i:03d} {seg.kind} {seg.ref}: {d:.1f}s @ {t:.1f}s", flush=True)
         t += d
 
-    name = "scala-allium" if not args.only else "preview"
-    (WORK).mkdir(parents=True, exist_ok=True)
+    name = "preview" if args.only else args.name
+    WORK.mkdir(parents=True, exist_ok=True)
     (WORK / "concat.txt").write_text("".join(f"file '{f}'\n" for f in files))
-    meta = [";FFMETADATA1", "title=Allium + Scala: specs that the build can hold you to"]
-    for k, (start, title) in enumerate(chapters):
+    meta = [";FFMETADATA1", f"title={title}"]
+    for k, (start, ch) in enumerate(chapters):
         end = chapters[k + 1][0] if k + 1 < len(chapters) else t
-        meta += ["[CHAPTER]", "TIMEBASE=1/1000", f"START={int(start * 1000)}", f"END={int(end * 1000)}", f"title={title}"]
+        meta += ["[CHAPTER]", "TIMEBASE=1/1000", f"START={int(start * 1000)}", f"END={int(end * 1000)}", f"title={ch}"]
     (WORK / "chapters.txt").write_text("\n".join(meta) + "\n")
     srt = OUT / f"{name}.srt"
     srt.write_text("".join(f"{k}\n{srt_time(s)} --> {srt_time(e)}\n{txt}\n\n" for k, (s, e, txt) in enumerate(cues, 1)))
@@ -318,7 +299,7 @@ def main():
     final = OUT / f"{name}.mp4"
     run("ffmpeg", "-y", "-v", "error", "-i", raw, "-i", WORK / "chapters.txt", "-i", srt,
         "-map", "0:v", "-map", "0:a", "-map", "2:s", "-map_metadata", "1", "-map_chapters", "1",
-        "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
+        "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
         "-c:s", "mov_text", "-metadata:s:s:0", "language=eng", "-movflags", "+faststart", final)
     print(f"wrote {final} ({t / 60:.1f} min) and {srt}")
 

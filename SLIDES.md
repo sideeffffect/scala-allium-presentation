@@ -5,7 +5,7 @@ paginate: true
 style: |
   section {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    font-size: 1.4rem;
+    font-size: 1.55rem;
   }
   section.title {
     text-align: center;
@@ -21,12 +21,13 @@ style: |
   section.section-break h2 { color: #a8c49a; }
   h1 { color: #1f2a1a; }
   h2 { color: #2f4a26; }
-  code { font-size: 1.15rem; }
-  pre { font-size: 0.95rem; }
-  table { font-size: 0.85rem; }
+  code { font-size: 0.9em; }
+  pre { font-size: 1.2rem; line-height: 1.25; }
+  pre code { font-size: 1em; }
+  table { font-size: 1.15rem; }
   blockquote { font-size: 1.2rem; }
   .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  .small { font-size: 0.85rem; }
+  .small { font-size: 1.0rem; }
   img { max-height: 62vh; max-width: 92%; display: block; margin: 0 auto; }
 ---
 
@@ -44,7 +45,23 @@ style: |
 
 ---
 
-## Where we're going (30 min)
+## Your agent can make the build green by deleting a test
+
+```text
+$ git show --stat HEAD
+    fix: make CI green
+
+ src/test/scala/ShippingSuite.scala | 12 ------------
+```
+
+The build is green. Did the code get better? **Nothing in the build can tell.**
+
+> **This talk:** write the intent down as a spec —
+> and make the build fail when the spec says something that no test checks.
+
+---
+
+## Five parts and two live demos in 30 minutes
 
 | | | min |
 |---|---|---|
@@ -125,27 +142,25 @@ Spec · code · tests: change any two, the third is the fixed point.
 
 ---
 
-## Allium in one sentence
+## Allium is a spec language that humans read and the LLM writes
 
-> **Allium is a behavioural specification language for communicating intent.**
+> **A behavioural specification language for communicating intent** — by JUXT
 
-- by **JUXT** — `juxt.github.io/allium` (moving to `allium-lang.org`)
-- **LLM-native**: *"there's no runtime except for the LLM, no compiler except for the LLM"*
-- designed to be **read** by humans, **written** mostly by the LLM
-- syntax looks "a bit Pythony-TypeScripty" — well covered by training data
+- **LLM-native**: *"no runtime except for the LLM, no compiler except for the LLM"*
 - more rigorous than prose, less formal than TLA+
-- a spec is typically **5–50 % of the size of the code** it describes
+- a spec is typically **5–50 % of the size of the code**
 
-Named after the onion family — like Cucumber / Gherkin.
-*"May produce tears during the peeling, but never at the table."*
+<span class="small">`juxt.github.io/allium` · named after the onion family, like Cucumber / Gherkin:
+*"may produce tears during the peeling, but never at the table"*</span>
 
 ---
 
-## A spec: a tiny warehouse
+## A whole spec fits on one slide: a tiny warehouse
+
+<div class="columns">
+<div>
 
 ```
--- allium: 3
-
 entity Product {
     stock: Integer
 }
@@ -153,14 +168,21 @@ entity Product {
 rule Deliver {
     when: Delivered(product, quantity)
     requires: quantity > 0
-    ensures: product.stock = product.stock + quantity
+    ensures: product.stock =
+        product.stock + quantity
 }
+```
 
+</div>
+<div>
+
+```
 rule Ship {
     when: Shipped(product, quantity)
     requires: quantity > 0
     requires: product.stock >= quantity
-    ensures: product.stock = product.stock - quantity
+    ensures: product.stock =
+        product.stock - quantity
 }
 
 invariant NonNegativeStock {
@@ -168,22 +190,25 @@ invariant NonNegativeStock {
 }
 ```
 
-<span class="small">`examples/*/specs/001-stock.allium` — no HTTP, no tables, no classes. Only behaviour.</span>
+</div>
+</div>
+
+<span class="small">`examples/*/specs/001-stock.allium`, reformatted — no HTTP, no tables, no classes. Only behaviour.</span>
 
 ---
 
-## The building blocks
+## Six constructs carry most specs
 
 | Construct | What it says |
 |---|---|
-| `entity` | domain things: fields, relationships, derived values, `transitions` (lifecycle graph) |
+| `entity` | domain things: fields, relationships, lifecycle `transitions` |
 | `rule` | `when:` trigger · `requires:` preconditions · `ensures:` outcome |
-| triggers | external stimulus `Foo(x)`, `transitions_to`, temporal `x.expires_at <= now`, `created`, chained |
 | `invariant` | must hold after **every** state change |
-| `config` | named parameters with defaults: `config.invitation_expiry` |
-| `surface` | how the outside world reaches the domain (API, UI, CLI — deliberately unnamed): `provides:`, `exposes:`, `@guarantee` |
-| `contract` | typed signatures + `@invariant` an implementation must keep |
-| `actor`, `given`, `deferred`, `open question` | who acts; shared instances; what is *not* specified yet |
+| `config` | named parameters with defaults |
+| `surface` | how the outside world reaches the domain (API, UI — unnamed) |
+| `open question` | what is *not* decided yet — `allium check` lists it |
+
+<span class="small">Also: temporal triggers (`x.expires_at <= now`), `contract`, `actor`, `given`, `deferred`.</span>
 
 ---
 
@@ -194,7 +219,7 @@ invariant NonNegativeStock {
 
 ---
 
-## The tooling
+## A CLI checks the spec; skills let Claude write it
 
 **CLI** (`allium-tools`, Rust; `brew install allium` / `cargo install allium-cli`)
 
@@ -212,39 +237,29 @@ invariant NonNegativeStock {
 
 ---
 
-## The Allium loop
+## Spec first or code first: both end in the same loop
 
 ```mermaid
 flowchart LR
-  subgraph specFirst["Spec first"]
-    E["/elicit<br/>conversation → spec"] --> P1["/propagate<br/>spec → tests"]
-    P1 --> R["tests are RED"]
-    R --> I["implement"]
-  end
-  subgraph codeFirst["Code first"]
-    D["/distill<br/>code → spec"] --> V["human review"]
-    V --> P2["/propagate"]
-  end
-  I --> W["/weed<br/>spec ↔ code drift"]
-  P2 --> W
-  W -->|"requirements change"| T["/tend"]
-  T --> P1
-  W -->|"nothing new"| C["converged<br/>(/witness)"]
+  E["/elicit idea<br/>/distill code"] --> S["spec"]
+  S --> P["/propagate<br/>tests: RED"]
+  P --> I["implement<br/>GREEN"]
+  I --> W["/weed<br/>drift?"]
+  W -->|"new requirement: /tend"| S
 ```
 
 Iterative, not waterfall: one rule at a time. Ask again in a fresh session until *"nothing more to do"*.
 
 ---
 
-## Why it works: the LLM talks back
+## The spec makes the LLM talk back
 
-> *"I thought it was a language for us to use to drive the LLM. But really…
-> it's a language to help the LLM pin down its own thoughts
+> *"…it's a language to help the LLM pin down its own thoughts
 > ready for when it talks to us."* — Chris Jenkins, Developer Voices
 
-- `/elicit` asks sharp questions: *"When you said customer, what did you mean? Do customers map to accounts?"*
-- `/distill` exposes hot spots: *"that code is quite complicated for the spec that describes it — why?"*
-- `allium analyse` finds conflicts: two rules that both fire in state `pending` and set different values
+- `/elicit` asks: *"When you said customer, did you mean account?"*
+- `/distill` asks: *"why is this code so complicated for such a short spec?"*
+- `allium analyse` finds two rules that fire in the same state and disagree
 
 The spec is the **fixed point** that stops the whack-a-mole doom loop.
 
@@ -257,7 +272,7 @@ The spec is the **fixed point** that stops the whack-a-mole doom loop.
 
 ---
 
-## Demo 1: specify
+## Demo 1: Claude writes the spec, the CLI keeps it honest
 
 Claude Code + the Allium plugin, in an empty project (`demos/start`)
 
@@ -315,40 +330,32 @@ the same problem as the Markdown spec, one level down.
 
 ---
 
-## scala-allium: the obligation gate
+## scala-allium: an obligation with no test fails the build
 
-> **A test that fails when an obligation of `allium plan` has no test that covers it.**
-
-- tests name the obligation they cover with a **marker**: the tag `obligation:<id>`
-- the gate runs the real `allium` CLI (downloaded, SHA-256 pinned), reads the tags, reconciles
-- each obligation ends in exactly one status:
+> **The gate is a test.** It runs `allium plan` (pinned CLI) and reads the tags `obligation:<id>` on your tests.
 
 | Status | Means |
 |---|---|
 | **covered** | a test that *runs* carries `obligation:<id>` |
-| **out of scope** | listed in `specs/plan/out-of-scope.json`, with a reason |
-| **superseded** | replaced by a rule of a later spec (`superseded.json`) |
-| **pending** | a known gap (`pending.json`) — reported, not fatal; the list only shrinks |
+| **out of scope** | listed in `out-of-scope.json`, with a reason |
+| **superseded** | replaced by a rule of a later spec |
+| **pending** | a known gap — reported, not fatal; the list only shrinks |
 | **missing** | none of the above → **the build fails** |
 
 ---
 
-## How the gate sees a repository
+## Every obligation is accounted for, or the build is red
 
 ```mermaid
 flowchart LR
-  specs["specs/NNN-name.allium"] --> plan["allium plan"]
-  specs --> check["allium check"]
-  tests["tests<br/>@obligation:id · obligation:id"] --> markers["Markers"]
-  data["specs/plan/*.json"] --> excl["Exclusions"]
-  plan --> obligations["Obligations"]
-  obligations --> run["ObligationGate.run"]
-  markers --> run
-  excl --> run
-  check --> lint["ObligationGate.lint"]
-  run --> result["covered · out of scope · superseded · pending · missing"]
-  lint --> problems["Problems"]
-  result -->|"missing"| problems
+  specs["specs/*.allium"] -->|"allium plan"| O["obligations"]
+  tests["tests tagged<br/>obligation:id"] --> M["markers"]
+  data["specs/plan/*.json"] --> X["exceptions"]
+  O --> G{"gate"}
+  M --> G
+  X --> G
+  G -->|"all accounted for"| ok["GREEN"]
+  G -->|"missing"| red["RED"]
 ```
 
 Scala 2.13 and 3 · published on Maven Central as `com.chilipiper::allium-*` (0.1.1)
@@ -362,7 +369,7 @@ Scala 2.13 and 3 · published on Maven Central as `com.chilipiper::allium-*` (0.
 
 ---
 
-## Demo 2: capture
+## Demo 2: red, green, red, green — the build holds the spec
 
 1. add the gate — `ObligationGateSuite.test.scala`, 25 lines → **red**: every obligation missing
 2. `/allium:propagate` — the AI writes munit tests tagged `obligation:<id>`
@@ -375,21 +382,19 @@ Scala 2.13 and 3 · published on Maven Central as `com.chilipiper::allium-*` (0.
 
 ---
 
-## Lessons from a production service
+## In production, the spec wins over the docs and the code
 
-An OAuth authorization server, specified and tested this way: a dozen specs, hundreds of obligations.
+An OAuth authorization server: a dozen specs, hundreds of obligations.
 
-- **One spec per feature increment**: `001-…`, `002-…`. A later spec adds rules with `use`, or
-  *supersedes* a rule; `superseded.json` is the record the gate reads
-- **The spec wins.** Allium spec > prose docs > code. The prose and the code are derived; fix the spec first
-- **Red first.** A new scenario must fail before the code changes, or it tests nothing
-- **Never narrow a guarantee to match the code.** Write an `open question` instead: `allium check` lists it
-- **`rule-failure.R.N` renumbers** when a `requires` clause is inserted: treat it as a rename; the gate catches stale tags
-- **Shape obligations can matter.** `entity_fields` stayed in scope: a field once existed only in the spec
+- **One spec per increment** — `001-…`, `002-…`; a later spec *supersedes* rules
+- **Spec > prose docs > code.** Fix the spec first; the rest is derived
+- **Red first** — a new scenario must fail before the code changes
+- **Never narrow a guarantee to match the code** — write an `open question`
+- **`rule-failure.R.N` renumbers** when a clause is inserted: a rename the gate catches
 
 ---
 
-## The agent's rules live in the repo
+## The agent's workflow is written in the repo
 
 `AGENTS.md` / `CLAUDE.md` next to the specs and the features:
 
@@ -401,8 +406,7 @@ An OAuth authorization server, specified and tested this way: a dozen specs, hun
 | confirm no drift | `/allium:weed` in *check* mode |
 | does each scenario really fail **exactly** clause N? | an AI reviewer, blocking comments |
 
-The gate checks the mechanical part: every obligation has a running test.
-Review checks what it cannot: that the test really tests it.
+The gate checks that a test exists; review checks that it tests the right thing.
 
 ```mermaid
 flowchart LR
@@ -421,28 +425,28 @@ flowchart LR
 
 ---
 
-## Trade-offs
+## The gate checks that tests exist, not that they are good
 
-- **The gate checks existence, not quality.** A tagged test can be weak.
-  Pair with review, mutation testing, or `/witness`.
-- **Obligations are as good as the spec.** Wrong spec → wrong tests, consistently.
-- **Allium semantics are checked by the LLM**, not a compiler. `check` / `analyse` / `plan` are structural.
-- **The CLI moves fast** (3.x). scala-allium pins releases and checksums; upgrading is a version bump.
-- **Out of scope needs a reason that holds.** `entity_fields` is often given by the type system — but not always.
+- **A tagged test can be weak** — pair the gate with review, mutation testing, `/witness`
+- **Obligations are as good as the spec** — wrong spec, consistently wrong tests
+- **The LLM checks Allium's meaning**, not a compiler — the CLI checks structure
+- **The CLI moves fast** (3.x) — scala-allium pins it; upgrading is a version bump
 
-What you get: the spec, the code and the tests stay **three separate legs** —
-and the build tells you the moment one of them is missing.
+What you get: spec, code and tests stay **three separate legs** —
+and the build tells you the moment one is missing.
 
 ---
 
-## Takeaways
+## Takeaways: intent in a spec, obligations in the build
 
-1. Specify **intent**, not implementation — in a language precise enough to argue with
-2. Let the LLM write the spec, ask the questions, and draft the tests — **you** approve them
-3. `allium plan` turns the spec into a list of **obligations** with stable ids
-4. **scala-allium** turns that list into a **failing test**:
-   tag tests with `obligation:<id>`, add one gate suite
-5. Explicit exceptions: out of scope, superseded, pending — each with a reason
+1. Specify **intent**, not implementation — precise enough to argue with
+2. The LLM drafts the spec and the tests — **you** approve them
+3. `allium plan` turns the spec into **obligations** with stable ids
+4. **scala-allium** fails the build when an obligation has no test
+5. Every exception is explicit, with a reason
+
+**Try it** — `git clone https://github.com/sideeffffect/scala-allium-presentation`
+then `cd examples/02-munit-gate && scala-cli test .`
 
 > *Velocity through clarity.*
 
@@ -656,7 +660,7 @@ The **step** picks the technique (example, property, clock, vectors).
 
 ---
 
-## The modules
+## Nine small modules: take only what you need
 
 | Module | What it does |
 |---|---|

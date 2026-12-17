@@ -10,7 +10,13 @@ voiceover, subtitles and chapters.
 | voiceover | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) through `kokoro-onnx`, locally: no text leaves the machine |
 | assembly | `ffmpeg`: each slide or clip lasts as long as its narration; loudness normalized; chapters; subtitles |
 
-The script of the voiceover is [`narration.md`](narration.md). It says which slide or clip goes with which text.
+| File | What it is |
+|---|---|
+| [`narration.md`](narration.md) | the voiceover: `<!-- slide: N chapter="…" -->` / `<!-- demo: NAME -->` markers, then the text (also the subtitles) |
+| [`tapes/`](tapes) | one VHS scene per `demo:` marker |
+| [`demo-env.sh`](demo-env.sh) | sourced, hidden, at the start of every tape: the demo directory, the prompt, `ai`, `t` |
+| [`setup.sh`](setup.sh) | a fresh demo project before `--record` |
+| [`say.tsv`](say.tsv) | pronunciation fixes (regex ⇥ spoken form), for the voice only |
 
 ## Build
 
@@ -22,13 +28,13 @@ uv run video/build.py --record    # first time: records the demo (Claude Code ru
 uv run video/build.py             # later: reuses the recorded clips, re-synthesizes changed sentences only
 ```
 
-Options: `--voice af_heart` (any Kokoro voice), `--speed 1.0`, `--only 'd2-.*|23'` (a preview of some segments).
+Options: `--voice af_heart` (any Kokoro voice), `--speed 0.9` (the default; ~150 words a minute with the pauses), `--only 'd2-.*|23'` (a preview of some segments).
 
 The Kokoro model (~350 MB) is downloaded to `~/.cache/kokoro-onnx` on the first run.
 
 ## How the demo is recorded
 
-- Every recording starts from a fresh project: `demos/setup.sh /var/tmp/allium-demo`. The directory is outside
+- Every recording starts from a fresh project: `demos/setup.sh /var/tmp/scala-allium-presentation-demo` (`DEMO_DIR` overrides it). The directory is outside
   `$HOME` because munit prints absolute paths.
 - The tapes run in order, on the same project: each step builds on the one before, as in the live demo.
 - `ai` is a shell function for `claude -p … --permission-mode acceptEdits`, with only the Allium plugin
