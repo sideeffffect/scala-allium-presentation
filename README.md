@@ -5,7 +5,18 @@ and [scala-allium](https://github.com/Chili-Piper/scala-allium), which fails the
 `allium plan` has no test.
 
 - Slides: [`SLIDES.md`](SLIDES.md) ([Marp](https://marp.app)); the PDF is an artifact of each CI run
+- Live demos: [`demos/`](demos): step-by-step scripts for the two live coding sessions (Claude Code + the Allium
+  plugin + scala-allium), a starting project and a setup script
 - Runnable examples: [`examples/`](examples), each a self-contained [scala-cli](https://scala-cli.virtuslab.org) project
+
+## Live demos
+
+1. [Specify](demos/1-specify.md) (~6 min): `/allium:elicit` writes the warehouse spec; `allium check`, `allium plan`
+2. [Capture](demos/2-capture.md) (~9 min): the scala-allium gate goes red, `/allium:propagate` writes tagged tests,
+   green; then the spec grows and the gate goes red again
+
+Prepare with `./demos/setup.sh` (see [demos/README.md](demos/README.md)). The examples below are the known-good
+fallbacks for both demos.
 
 ## Examples
 

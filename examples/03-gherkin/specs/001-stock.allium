@@ -20,5 +20,5 @@ rule Ship {
 }
 
 invariant NonNegativeStock {
-    for p in Products: p.stock >= 0
+    for p in Product: p.stock >= 0
 }
