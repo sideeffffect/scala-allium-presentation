@@ -1,0 +1,7 @@
+[
+  {
+    "spec": "001-stock",
+    "obligation": "entity-fields.Product",
+    "reason": "the Scala case class has these fields by construction"
+  }
+]

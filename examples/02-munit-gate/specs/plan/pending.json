@@ -1,0 +1,7 @@
+[
+  {
+    "spec": "001-stock",
+    "obligation": "invariant.NonNegativeStock",
+    "reason": "needs a property test: see example 04"
+  }
+]

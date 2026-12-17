@@ -1,0 +1,24 @@
+-- allium: 3
+
+-- A tiny warehouse: deliveries add stock, shipments take it away.
+
+entity Product {
+    stock: Integer
+}
+
+rule Deliver {
+    when: Delivered(product, quantity)
+    requires: quantity > 0
+    ensures: product.stock = product.stock + quantity
+}
+
+rule Ship {
+    when: Shipped(product, quantity)
+    requires: quantity > 0
+    requires: product.stock >= quantity
+    ensures: product.stock = product.stock - quantity
+}
+
+invariant NonNegativeStock {
+    for p in Products: p.stock >= 0
+}

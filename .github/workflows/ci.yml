@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [01-plan, 02-munit-gate, 03-gherkin, 04-invariant-property]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: VirtusLab/scala-cli-setup@v1
+      - name: Run example
+        working-directory: examples/${{ matrix.example }}
+        run: |
+          if [ "${{ matrix.example }}" = "01-plan" ]; then scala-cli run .; else scala-cli test .; fi
+
+  slides:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      # Use the runner's Chrome instead of letting Puppeteer download its own.
+      - name: Install Mermaid CLI
+        run: npm install -g @mermaid-js/mermaid-cli
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+      - name: Build slides PDF
+        run: scala-cli run render-slides.scala
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - uses: actions/upload-artifact@v6
+        with:
+          name: slides
+          path: out/SLIDES.pdf
+          if-no-files-found: error

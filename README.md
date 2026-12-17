@@ -1,0 +1,41 @@
+# scala-allium-presentation
+
+A 30-minute talk about [Allium](https://juxt.github.io/allium/), the behavioural specification language by JUXT,
+and [scala-allium](https://github.com/Chili-Piper/scala-allium), which fails the build when an obligation of
+`allium plan` has no test.
+
+- Slides: [`SLIDES.md`](SLIDES.md) ([Marp](https://marp.app)); the PDF is an artifact of each CI run
+- Runnable examples: [`examples/`](examples), each a self-contained [scala-cli](https://scala-cli.virtuslab.org) project
+
+## Examples
+
+All examples use the same spec, a tiny warehouse: [`specs/001-stock.allium`](examples/01-plan/specs/001-stock.allium).
+
+| # | What it shows | Run |
+|---|---|---|
+| 01 | `allium plan` decoded into typed obligations; the gate with no tests: all missing | `cd examples/01-plan && scala-cli run .` |
+| 02 | munit tests tagged `obligation:<id>`, the gate as a test, `out-of-scope.json` and `pending.json` | `cd examples/02-munit-gate && scala-cli test .` |
+| 03 | Gherkin scenarios run by Cucumber, tagged `@obligation:<id>`; the invariant as a "for any sequence" step | `cd examples/03-gherkin && scala-cli test .` |
+| 04 | `InvariantProperty`: the invariant after every step of random operation sequences; it catches a buggy `ship` | `cd examples/04-invariant-property && scala-cli test .` |
+
+Run each example from its own directory: the gate finds the `specs/` directory by walking up from the working
+directory. The first run downloads the pinned `allium` CLI into `~/.cache/allium-cli`.
+
+To see the gate fail, remove one `.tag(obligation(...))` from
+[`WarehouseSuite.test.scala`](examples/02-munit-gate/WarehouseSuite.test.scala) and run example 02 again.
+
+## Slides
+
+```bash
+npm install -g @mermaid-js/mermaid-cli   # once
+scala-cli run render-slides.scala        # writes out/SLIDES.pdf
+```
+
+Needs Node (`npx`) and Chrome or Chromium (or set `CHROME_PATH`). Mermaid blocks in `SLIDES.md` become SVG images.
+
+## References
+
+- Allium: https://juxt.github.io/allium/ · https://github.com/juxt/allium
+- scala-allium: https://github.com/Chili-Piper/scala-allium
+- Developer Voices, [What's Worth Knowing In AI Right Now? (with Henry Garner)](https://www.youtube.com/watch?v=43lsrgkhJ8c)
+- Modern Software Engineering, [The Industry Is Catching Up: The Only Way to Generate AI Code That Works](https://www.youtube.com/watch?v=EkH_uoybj8k)
