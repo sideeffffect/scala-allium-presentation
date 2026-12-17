@@ -6,3 +6,4 @@ out/
 
 # the global gitignore ignores demos/
 !demos/
+__pycache__/
