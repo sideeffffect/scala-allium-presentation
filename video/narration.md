@@ -22,7 +22,7 @@ Has that happened to you? It happens more often now, because agents are very goo
 
 So this talk is about one idea. Write the intent down, as a spec. And make the build fail when the spec says something that no test checks.
 
-And in the second demo, you will see this kind of commit turn the build red.
+And in the second demo, you will see this kind of change turn the build red.
 
 All the code is in the repository on the first slide, and every example runs with Scala CLI.
 
@@ -175,27 +175,18 @@ Nothing fails. The spec and the tests drift apart in silence. It is the same pro
 We need the build to enforce the plan, on every commit.
 
 <!-- slide: 20 -->
-That is what Scala Allium does. It is a test that fails when an obligation of allium plan has no test that covers it.
-
-Your tests name the obligation they cover with the tag obligation, colon, and the id. The gate runs the real allium tool, pinned by its checksum, and reads the tags.
+That is what Scala Allium does. The gate is a test. It runs the real allium tool, pinned by its checksum, and reads the obligation tags on your tests.
 
 Each obligation ends in exactly one status. Covered: a test that runs carries its tag. Out of scope: listed in a data file, with a reason. Superseded: replaced by a rule in a later spec. Pending: a known gap. It is reported, but it does not fail the build. A stale pending entry does fail it.
 
 And missing: none of the above. Then the build fails.
 
-<!-- slide: 21 -->
-Here is the whole idea in one picture.
+It works with Scala 2.13 and 3.
 
-The specs go through allium plan, and become obligations. The tagged tests become markers. The data files give the exceptions, each with a reason.
-
-The gate puts the three together. If every obligation is accounted for, the build is green. If one is missing, the build is red.
-
-The library works with Scala 2.13 and Scala 3, and it is on Maven Central.
-
-<!-- slide: 22 chapter="Live demo 2: capture" -->
+<!-- slide: 21 chapter="Live demo 2: capture" -->
 The second demo. We capture the spec in tests with Scala Allium.
 
-<!-- slide: 23 -->
+<!-- slide: 22 -->
 We add the gate, and the build goes red, because every obligation is missing.
 
 Then the AI writes tagged tests. We register them, and mark one obligation as out of scope. The build goes green.
@@ -212,7 +203,7 @@ The list of suites is empty for now. The first test runs the plan for every spec
 <!-- demo: d2-red -->
 To keep the output short, the alias T runs the tests, and shows only the lines of the gate.
 
-The build is red. Seven obligations, none covered, seven missing. Each message names the spec, the obligation, and the clause.
+The build is red. Seven obligations, none covered, seven missing. Each message names the spec and the obligation, and for a precondition, its clause.
 
 We commit the gate, red as it is.
 
@@ -260,25 +251,11 @@ Finally, we ask Claude to make the gate green: implement the new behaviour, and 
 It may change the code and the tests, but not the gate.
 
 <!-- demo: d2-fix-result -->
-Green again. Claude implemented the limit, tested the new clause and the config default, and moved the old tag from clause two to clause three.
+Green again. As Claude reported, it implemented the limit, tested the new clause and the config default, and moved the old tag from clause two to clause three. The spec in the diff stat is the change from tend, which we did not commit.
 
 The spec, the code, and the tests: the AI changed two of them, and the third one held. That is the stool with three legs.
 
-<!-- slide: 36 chapter="Gherkin and invariants" -->
-The demo used munit tags. Scala Allium also reads Gherkin.
-
-A scenario carries an obligation tag, and states the claim in words, right next to the rule it covers.
-
-Cucumber runs the scenarios, and the gate reads the tags from the feature files. The third example in the repository does exactly this.
-
-<!-- slide: 37 -->
-Invariants need more than one example. Non Negative Stock must hold after every rule, in any order.
-
-The Scala Check module gives you Invariant Property. It generates random sequences of operations, each one from the current state, and checks the invariant after every step.
-
-Forget the stock check in ship, and it finds a short sequence that breaks the invariant, and tells you which step did it.
-
-<!-- slide: 24 chapter="5. Lessons from production" -->
+<!-- slide: 23 chapter="5. Lessons from production" -->
 Here are some lessons from a production service: an OAuth authorization server, specified and tested this way, with a dozen specs, and hundreds of obligations.
 
 Write one spec per feature increment. A later spec can supersede older rules.
@@ -291,21 +268,21 @@ Never narrow a guarantee to match the code. Write an open question instead.
 
 And the rules for the agent live in the repository, in an agents file: change the spec first, see the new scenario fail, then change the code.
 
-<!-- slide: 25 chapter="Wrapping up" -->
+<!-- slide: 24 chapter="Wrapping up" -->
 Let's wrap up.
 
-<!-- slide: 26 -->
+<!-- slide: 25 -->
 There are trade-offs.
 
-The gate checks that a test exists, not that it is good. So an agent can still cheat. It can write an empty test with the right tag. Or it can add the obligation to the pending file.
+The gate checks that a test exists, not that it is good. Deleting a test now fails the build. To get green again, a cheat has to name the obligation: an empty test with the right tag, or a line in the pending file.
 
-But each cheat is now a visible line in a diff, not a silently deleted test. Review, mutation testing, or the witness skill catch it. Protect the spec folder with code owners.
+That is a line a reviewer can spot, next to the obligation it hides. Review, mutation testing, or the witness skill catch it. Protect the spec folder with code owners.
 
 And a wrong spec gives wrong tests, consistently.
 
 In return, the spec, the code, and the tests stay three separate legs. And the build tells you the moment one of them is missing.
 
-<!-- slide: 27 -->
+<!-- slide: 26 -->
 Five takeaways.
 
 Specify intent, not implementation, in a language precise enough to argue with.
@@ -322,7 +299,7 @@ To try it, clone the repository of this talk, and run the tests of example two. 
 
 Velocity through clarity.
 
-<!-- slide: 28 -->
+<!-- slide: 27 -->
 Thank you.
 
 The links to Allium, to Scala Allium, and to this talk with all its runnable examples are on the slide.

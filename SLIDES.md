@@ -58,10 +58,10 @@ The build is green. Did the code get better? **Nothing in the build can tell.**
 > **This talk:** write the intent down as a spec —
 > and make the build fail when the spec says something that no test checks.
 
-In demo 2, this kind of commit turns the build **red**.
+In demo 2, this kind of change turns the build **red**.
 
 ---
-## Five parts and two live demos in 30 minutes
+## Five parts and two live demos in 28 minutes
 
 | | | min |
 |---|---|---|
@@ -72,7 +72,6 @@ In demo 2, this kind of commit turns the build **red**.
 | 4 | **The gap** — and the scala-allium obligation gate | 3 |
 | ▶ | **Live demo 2** — capture the spec in tests with scala-allium | 9 |
 | 5 | Lessons from production, wrapping up | 2 |
-| | *Buffer: questions, switching screens* | 2 |
 
 Demo scripts: `demos/` · all code on the slides runs: `examples/`
 
@@ -267,7 +266,7 @@ The spec is the **fixed point** that stops the whack-a-mole doom loop.
 Claude Code + the Allium plugin, in a small Scala project (`demos/start`)
 
 1. `/allium:elicit` — *"I want an Allium spec for a tiny warehouse…"*
-   - answer its questions: stock, deliveries, shipments, positive quantities, never negative
+   - one prompt with all the answers (asked interactively, `/elicit` asks questions first)
 2. read the spec: `entity`, `rule`, `requires`, `ensures`, `invariant`, `open question`
 3. `allium check specs/` — the CLI keeps the spec honest
 4. `allium plan specs/001-stock.allium` — the obligations
@@ -308,22 +307,7 @@ the same problem as the Markdown spec, one level down.
 | **pending** | a known gap — reported, not fatal; a stale entry fails |
 | **missing** | none of the above → **the build fails** |
 
----
-## Every obligation is accounted for, or the build is red
-
-```mermaid
-flowchart LR
-  specs["specs/*.allium"] -->|"allium plan"| O["obligations"]
-  tests["tests tagged<br/>obligation:id"] --> M["markers"]
-  data["specs/plan/*.json"] --> X["exceptions"]
-  O --> G{"gate"}
-  M --> G
-  X --> G
-  G -->|"all accounted for"| ok["GREEN"]
-  G -->|"missing"| red["RED"]
-```
-
-Scala 2.13 and 3 · published on Maven Central as `com.chilipiper::allium-*` (0.1.1)
+<span class="small">Scala 2.13 and 3 · on Maven Central as `com.chilipiper::allium-*` (0.1.1)</span>
 
 ---
 <!-- _class: section-break -->
@@ -364,11 +348,12 @@ An OAuth authorization server: a dozen specs, hundreds of obligations.
 ---
 ## The gate checks that tests exist, not that they are good
 
-An agent can still cheat — but every cheat is now a **visible diff**:
+Deleting a test now fails the build. To get green again, a cheat must **name the obligation**:
 
 ```scala
 test("x".tag(obligation("rule-failure.Ship.2"))) {}  // empty, but "covered"
 ```
+`specs/plan/pending.json`:
 ```json
 { "spec": "001-stock", "obligation": "rule-failure.Ship.2", "reason": "later" }
 ```
