@@ -105,7 +105,7 @@ Each obligation has an id, named after its rule. Look at rule failure Ship 2: yo
 <!-- slide: 12 -->
 Back to Allium's table. Allium has a tool for every row but the last: the spec, its checks, the obligations, even the tests. You will see propagate write them in demo two. Almost perfect.
 
-Witness aims for a deterministic verdict. But an LLM agent runs it, only at the end of a loop. Remember Henry Garner: no compiler except the LLM. So one row is missing: an exact check with no LLM in it, in every build. Are the tests still there?
+Witness aims for a deterministic verdict. But an LLM agent runs it, on one loop's run. Remember Henry Garner: no compiler except the LLM. So one row is missing: an exact check with no LLM in it, in every build. Are the tests still there?
 
 <!-- slide: 13 chapter="Part 2. scala-allium" -->
 Part two. Scala Allium. The problem: nothing checks that the tests stay.
@@ -118,7 +118,7 @@ Allium's pre-commit hook checks the spec, not the tests. Its agents check the te
 That is the missing piece: an exact check that the machine runs, in every build.
 
 <!-- slide: 15 -->
-That is what Scala Allium does. The gate is an ordinary unit test. It runs allium plan, and every obligation needs a tagged test that is not ignored, or a written reason. Propagate maps obligations to tests, when it runs. The gate checks that map in every build: remove or ignore an obligation's last test, and it goes red. Weed compares the spec with the code. The gate compares the spec with the tests: a new precondition with no test goes red. Witness checks one agent loop. The gate checks every commit, with no LLM.
+That is what Scala Allium does. The gate is an ordinary unit test. It runs allium plan, and every obligation needs a tagged test that is not ignored, or a written reason. Propagate maps obligations to tests, when it runs. With Scala Allium, the map lives in the tags, and the gate checks it in every build: remove an obligation's last test, or ignore a tagged one, and it goes red. Weed compares the spec with the code. The gate compares the spec with the tests: a new precondition with no test goes red. Witness checks one agent loop. The gate checks every commit, with no LLM.
 
 <!-- slide: 16 -->
 And the gate is exact. With Allium's agents, the agent decides which test covers which obligation, and reports its own count. Witness follows a fixed checklist, but an LLM runs it.

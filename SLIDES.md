@@ -242,7 +242,7 @@ A plain commit, `sbt test`, a CI run: **nothing goes red**.
 | Allium tool | Alone | + scala-allium, in every `sbt test` |
 |---|---|---|
 | `allium plan` | lists the tests the spec needs | each one has a tagged test that is not ignored, or a written reason |
-| `/propagate` | writes the tests and maps them, when it runs | re-checks the map: remove or ignore an obligation's last test → red |
+| `/propagate` | writes the tests and maps them, when it runs | the tags are the map: drop a last test, or ignore a tagged one → red |
 | `/weed` | spec ↔ code drift, when an agent runs it | spec ↔ tests: a new `requires:` with no test → red |
 | `/witness` | one agent loop did not cheat | every commit, any author, no LLM |
 
@@ -254,8 +254,8 @@ A plain commit, `sbt test`, a CI run: **nothing goes red**.
 | | Allium's agents (`/propagate`, `/witness`) | scala-allium's gate |
 |---|---|---|
 | runs as | an LLM agent that follows a skill | plain Scala code in `sbt test` / `scala-cli test` |
-| verdict | the agent's own line (`6 covered`), or witness's record | a test assertion: pass or fail |
-| run it twice | a fixed checklist, but an LLM runs it, at a loop's end | **exactly the same result** |
+| verdict | the agent's own summary line, or witness's record | a test assertion: pass or fail |
+| run it twice | a new model run (`/witness`: a fixed checklist, but an LLM runs it) | **exactly the same result** |
 | cost | tokens, minutes | free; the check takes under 0.1 s in the demo |
 
 No prompt, no model, no fuzziness: an agent cannot talk the gate into green.
