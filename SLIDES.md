@@ -205,7 +205,7 @@ Claude Code + the Allium plugin, in a small Scala project (`demos/start`)
 | Step | Allium |
 |---|---|
 | ✓ intent → spec | `/elicit` (or `/distill` from existing code) |
-| ✓ check the spec (also as a pre-commit hook) | `allium check` · `allium analyse` |
+| ✓ check the spec | `allium check` (also a pre-commit hook) · `allium analyse` |
 | ✓ list the tests the spec needs | `allium plan` → **obligations** |
 | ✓ write those tests — expected results from the spec | `/propagate` |
 | ✓ find spec ↔ code drift | `/weed` |
@@ -242,7 +242,7 @@ A plain commit, `sbt test`, a CI run: **nothing goes red**.
 | Allium tool | Alone | + scala-allium, in every test run |
 |---|---|---|
 | `allium plan` | lists the tests the spec needs | each one has a tagged test that is not ignored, or a written reason |
-| `/propagate` | writes the tests and maps them, when it runs | the tags are the map: drop a last test, or ignore a tagged one → red |
+| `/propagate` | writes the tests and maps them, when it runs | the tags are the map: delete an obligation's last test, or ignore a tagged one → red |
 | `/weed` | spec ↔ code drift, when an agent runs it | spec ↔ tests: a new `requires:` with no test → red |
 | `/witness` | one agent loop did not cheat | every commit, any author, no LLM |
 
@@ -256,7 +256,7 @@ A plain commit, `sbt test`, a CI run: **nothing goes red**.
 | runs as | an LLM agent that follows a skill | plain Scala code in your test suite |
 | verdict | the agent's own summary line, or witness's record | a test assertion: pass or fail |
 | run it twice | a new model run (even `/witness`'s fixed checklist) | **exactly the same result** |
-| cost | tokens, minutes | free; the check takes about a tenth of a second |
+| cost | tokens, minutes | free; about a tenth of a second in the demo |
 
 No prompt, no model, no fuzziness: an agent cannot talk the gate into green.
 **Allium writes the tests. scala-allium keeps them.**

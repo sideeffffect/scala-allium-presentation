@@ -123,7 +123,7 @@ That is what Scala Allium does. The gate is an ordinary unit test. It runs alliu
 <!-- slide: 16 -->
 And the gate is exact. With Allium's agents, the agent decides which test covers which obligation, and reports its own count. Witness follows a fixed checklist, but an LLM runs it.
 
-The gate is plain code in your test suite. Its verdict is a test assertion: pass or fail. Run it twice on the same spec, tests and data files, and you get exactly the same result. And it costs nothing. The check takes about a tenth of a second.
+The gate is plain code in your test suite. Its verdict is a test assertion: pass or fail. Run it twice on the same spec, tests and data files, and you get exactly the same result. And it costs nothing. In the demo, the check takes about a tenth of a second.
 
 No prompt, no model, no fuzziness. An agent cannot talk the gate into green.
 
