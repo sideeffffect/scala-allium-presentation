@@ -239,7 +239,7 @@ A plain commit, `sbt test`, a CI run: **nothing goes red**.
 
 > **The gate is an ordinary unit test.** It runs Allium's CLI (pinned, checksummed) and matches `obligation:<id>` tags.
 
-| Allium tool | Alone | + scala-allium, in every `sbt test` |
+| Allium tool | Alone | + scala-allium, in every test run |
 |---|---|---|
 | `allium plan` | lists the tests the spec needs | each one has a tagged test that is not ignored, or a written reason |
 | `/propagate` | writes the tests and maps them, when it runs | the tags are the map: drop a last test, or ignore a tagged one → red |
@@ -253,10 +253,10 @@ A plain commit, `sbt test`, a CI run: **nothing goes red**.
 
 | | Allium's agents (`/propagate`, `/witness`) | scala-allium's gate |
 |---|---|---|
-| runs as | an LLM agent that follows a skill | plain Scala code in `sbt test` / `scala-cli test` |
+| runs as | an LLM agent that follows a skill | plain Scala code in your test suite |
 | verdict | the agent's own summary line, or witness's record | a test assertion: pass or fail |
-| run it twice | a new model run (`/witness`: a fixed checklist, but an LLM runs it) | **exactly the same result** |
-| cost | tokens, minutes | free; the check takes under 0.1 s in the demo |
+| run it twice | a new model run (even `/witness`'s fixed checklist) | **exactly the same result** |
+| cost | tokens, minutes | free; the check takes about a tenth of a second |
 
 No prompt, no model, no fuzziness: an agent cannot talk the gate into green.
 **Allium writes the tests. scala-allium keeps them.**

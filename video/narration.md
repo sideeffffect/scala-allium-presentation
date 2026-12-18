@@ -118,12 +118,12 @@ Allium's pre-commit hook checks the spec, not the tests. Its agents check the te
 That is the missing piece: an exact check that the machine runs, in every build.
 
 <!-- slide: 15 -->
-That is what Scala Allium does. The gate is an ordinary unit test. It runs allium plan, and every obligation needs a tagged test that is not ignored, or a written reason. Propagate maps obligations to tests, when it runs. With Scala Allium, the map lives in the tags, and the gate checks it in every build: remove an obligation's last test, or ignore a tagged one, and it goes red. Weed compares the spec with the code. The gate compares the spec with the tests: a new precondition with no test goes red. Witness checks one agent loop. The gate checks every commit, with no LLM.
+That is what Scala Allium does. The gate is an ordinary unit test. It runs allium plan, and every obligation needs a tagged test that is not ignored, or a written reason. Propagate maps obligations to tests, when it runs. With Scala Allium, the map lives in the tags, and the gate checks it in every build: remove an obligation's last test, or ignore a tagged one, and it goes red. Weed compares spec and code. The gate compares spec and tests, so a new precondition with no test goes red. Witness checks one loop, and catches weakened tests. The gate checks every commit, with no LLM.
 
 <!-- slide: 16 -->
 And the gate is exact. With Allium's agents, the agent decides which test covers which obligation, and reports its own count. Witness follows a fixed checklist, but an LLM runs it.
 
-The gate is plain code in your test suite. Its verdict is a test assertion: pass or fail. Run it twice on the same spec and the same tests, and you get exactly the same result. And it costs nothing. In the demo, the check takes less than a tenth of a second.
+The gate is plain code in your test suite. Its verdict is a test assertion: pass or fail. Run it twice on the same spec, tests and data files, and you get exactly the same result. And it costs nothing. The check takes about a tenth of a second.
 
 No prompt, no model, no fuzziness. An agent cannot talk the gate into green.
 
