@@ -25,7 +25,7 @@ The build is green. But did the code get better? Two things are missing: what be
 
 Part one is about Allium, a specification language from Juxt. You write down what better means, and the AI writes the spec, and even the tests.
 
-Part two is about Scala Allium, a small library. It makes the build fail when one of those tests goes missing. In the second demo, you will see this same deletion turn the build red.
+Part two is about Scala Allium, a small library: a plain unit test, with no LLM in it. It makes the build fail when one of those tests goes missing. In the second demo, you will see this same deletion turn the build red.
 
 <!-- slide: 4 chapter="Part 1. Allium" -->
 Part one. Allium. The problem: with no precise intent, the tests agree with the code's bugs.
@@ -105,7 +105,7 @@ Each obligation has an id, named after its rule. Look at rule failure Ship 2: yo
 <!-- slide: 12 -->
 Back to Allium's table. Allium has a tool for every row: the spec, its checks, the obligations, even the tests. You will see propagate write them in demo two. Almost perfect.
 
-But witness is itself an LLM agent, and it checks one loop's run. Remember Henry Garner: no compiler except the LLM. So one row is missing: an exact check, run by the machine, in every build. Are the tests still there?
+But witness is itself an LLM agent, and it checks one loop's run. Remember Henry Garner: no compiler except the LLM. So one row is missing: an exact check with no LLM in it, in every build. Are the tests still there?
 
 <!-- slide: 13 chapter="Part 2. scala-allium" -->
 Part two. Scala Allium. The problem: nothing checks that the tests stay.
@@ -125,13 +125,11 @@ Back to next week. An agent deletes a test: no tag, so the obligation is missing
 A gap on purpose needs a written reason.
 
 <!-- slide: 16 -->
-And the gate is exact. Allium's own checks run as an LLM agent. Their verdict is the agent's report, and a second run is a new model run.
+And the gate is exact. Allium's own checks run as an LLM agent. The agent decides which test covers which obligation. Witness re-runs tools, but a second run is a new model run.
 
 The gate is plain code in your test suite. Its verdict is a test assertion: pass or fail. Run it twice on the same spec and the same tests, and you get exactly the same result. In every build, for every author, for free. In the demo, the check takes less than a tenth of a second.
 
 No prompt, no model, no fuzziness. An agent cannot talk the gate into green.
-
-A stool's third leg holds only if something checks it. With Allium alone, that is an LLM. With Scala Allium, it is the machine.
 
 <!-- slide: 17 chapter="Live demo 2: capture" -->
 Demo two. Allium writes the tests, and Scala Allium keeps them.
@@ -162,7 +160,7 @@ Now we ask the propagate skill for munit tests: one test per obligation, each ta
 
 We tell it to skip the entity fields obligation, and not to touch the gate.
 
-Claude reports six obligations, six covered. That is Allium checking itself, inside the agent. The gate still says zero covered, because we have not registered the suites. The gate does not take the agent's word. It counts the tags it can see.
+Claude reports six obligations, six covered. That is Allium checking itself, inside the agent. The gate still says zero covered, because we have not registered the suites. The gate does not take the agent's word. It counts the tags it can see. That is the table from slide sixteen, live: the agent's report says six, the gate's assertion says zero.
 
 <!-- demo: d2-tests -->
 Here are the tests. Ordinary munit tests, one behaviour each, with a name that says which. The tag is the only link to the spec. Look at rule failure Ship 2: shipping six from a stock of five is rejected. That is the test slide five was missing, written from the spec.
@@ -218,7 +216,7 @@ And the rules for the agent live in the repository, in an agents file: change th
 Let's wrap up.
 
 <!-- slide: 21 -->
-There are trade-offs. First, can an agent still cheat? Yes, but deleting a test is no longer enough.
+An agent cannot talk the gate into green. But can it still cheat, by editing files? Yes, but deleting a test is no longer enough.
 
 To get green again, a cheat has to name the obligation: an empty test with the right tag, or a line in the pending file. That is a line a reviewer can spot.
 
@@ -238,7 +236,7 @@ Two problems, two tools.
 
 Allium does almost everything: the spec, its checks, the obligations, and even the tests. The LLM drafts them, and you approve them.
 
-Scala Allium is the missing piece: an exact unit test, with no LLM in it. An obligation with no test and no reason fails the build. And every exception is explicit, with a reason.
+Scala Allium is the missing piece: an exact unit test, with no LLM in it. An agent cannot talk it into green. An obligation with no test and no reason fails the build. And every exception is explicit, with a reason.
 
 Allium writes the tests. Scala Allium keeps them.
 

@@ -58,7 +58,7 @@ The build is green. Did the code get better? Two things are missing:
 **what "better" means**, and **a build that checks it**.
 
 **Part 1 — Allium:** write down what "better" means. The AI writes the spec *and* the tests.
-**Part 2 — scala-allium:** the build fails when one of those tests goes missing.
+**Part 2 — scala-allium:** a plain unit test, no LLM, fails the build when one of those tests goes missing.
 
 In demo 2, this same deletion turns the build **red**.
 
@@ -210,7 +210,7 @@ Claude Code + the Allium plugin, in a small Scala project (`demos/start`)
 | ✓ write those tests — expected results from the spec | `/propagate` |
 | ✓ find spec ↔ code drift | `/weed` |
 | ✓ after an agent loop: did it cheat? | `/witness` — that loop's run only |
-| ✗ **an exact check, run by the machine in every build: are the tests still there?** | — |
+| ✗ **an exact check with no LLM in it, in every build: are the tests still there?** | — |
 
 Allium has *"no compiler except for the LLM"*. The last piece must not need one.
 
@@ -254,14 +254,15 @@ A plain commit, `sbt test`, a CI run: **nothing goes red**.
 | | Allium's checks (`/propagate`, `/witness`) | scala-allium's gate |
 |---|---|---|
 | runs as | an LLM agent that follows a skill | plain Scala code in `sbt test` / `scala-cli test` |
-| verdict | the agent's report | a test assertion: pass or fail |
+| obligation → test | the agent decides | a tag `obligation:<id>`, matched by code |
+| verdict | a record the agent writes | a test assertion: pass or fail |
 | run it twice | a new model run | **exactly the same result** |
 | when | when someone runs the agent | every build, every author |
 | cost | tokens, minutes | free; the check takes under 0.1 s in the demo |
 
 No prompt, no model, no fuzziness: an agent cannot talk the gate into green.
 
-<span class="small">Scala 2.13 and 3 · on Maven Central as `com.chilipiper::allium-*` (0.1.1)</span>
+<span class="small">Same spec, tests, data files and pinned CLI → same verdict · Scala 2.13 and 3 · on Maven Central as `com.chilipiper::allium-*` (0.1.1)</span>
 
 ---
 <!-- _class: section-break -->
