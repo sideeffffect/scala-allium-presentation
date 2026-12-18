@@ -118,12 +118,10 @@ Allium checks the tests through an LLM agent, when one runs. A plain commit, an 
 That is the missing piece: an exact check that the machine runs, in every build.
 
 <!-- slide: 15 -->
-That is what Scala Allium does. The gate is an ordinary unit test, and here is what it adds to each Allium tool. Allium check and allium plan now run as tests, in every build. Propagate maps each obligation to a test, when it runs. The gate checks that map again, in every build, so a deleted or ignored test fails. Weed finds drift between the spec and the code. The gate finds drift between the spec and the tests, so a new precondition goes red. And witness checks one agent loop. The gate checks every commit, by anyone.
-
-A gap on purpose needs a written reason. And it runs Allium's own tool: no second source of truth.
+That is what Scala Allium does. The gate is an ordinary unit test. It runs allium plan, and every obligation needs a tagged test that runs, or a written reason. Propagate maps obligations to tests, when it runs. The gate checks that map in every build: remove or ignore an obligation's last test, and it goes red. Weed compares the spec with the code. The gate checks that every obligation still has a test: a new precondition goes red. Witness checks one agent loop. The gate checks every commit, with no LLM.
 
 <!-- slide: 16 -->
-And the gate is exact. Allium's own checks run as an LLM agent. The agent decides which test covers which obligation. Witness re-runs the tools, but an agent decides what to run, and writes the record.
+And the gate is exact. Allium's own agents decide which test covers which obligation. Witness re-runs the tools, but an agent decides what to run, and writes the record.
 
 The gate is plain code in your test suite. Its verdict is a test assertion: pass or fail. Run it twice on the same spec and the same tests, and you get exactly the same result. In every build, for every author, for free. In the demo, the check takes less than a tenth of a second.
 

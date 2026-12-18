@@ -210,7 +210,7 @@ Claude Code + the Allium plugin, in a small Scala project (`demos/start`)
 | ✓ write those tests — expected results from the spec | `/propagate` |
 | ✓ find spec ↔ code drift | `/weed` |
 | ✓ after an agent loop: did it cheat? | `/witness` — that loop's run only |
-| ✗ **an exact check with no LLM in it, in every build: are the tests still there?** | — |
+| ✗ **no LLM, every build: are the tests still there?** | — |
 
 Allium has *"no compiler except for the LLM"*. The last piece must not need one.
 
@@ -237,28 +237,25 @@ A plain commit, `sbt test`, a CI run: **nothing goes red**.
 ---
 ## scala-allium: an obligation with no test and no reason fails the build
 
-> **The gate is an ordinary unit test.** It runs `allium plan` (pinned, checksummed) and reads the `obligation:<id>` tags.
+> **The gate is an ordinary unit test.** It runs Allium's CLI (pinned, checksummed) and matches `obligation:<id>` tags.
 
-| Allium tool | What it does | What scala-allium adds |
+| Allium tool | Alone | + scala-allium, in every `sbt test` |
 |---|---|---|
-| `allium check` | the spec is well-formed | runs it as a test, in every build |
 | `allium plan` | lists the tests the spec needs | each one has a tagged test that runs, or a written reason |
-| `/propagate` | writes tests, maps obligations to them, when it runs | re-checks that map in every build: a deleted or ignored test fails |
-| `/weed` | spec ↔ **code** drift, when an agent runs it | spec ↔ **tests** drift, every build: a new `requires:` goes red |
-| `/witness` | one agent loop did not cheat | every commit, by anyone: no loop, no LLM |
+| `/propagate` | writes the tests and maps them, when it runs | re-checks the map: remove or ignore an obligation's last test → red |
+| `/weed` | spec ↔ code drift, when an agent runs it | every obligation still has a test: a new `requires:` → red |
+| `/witness` | one agent loop did not cheat | every commit, any author, no LLM |
 
-<span class="small">A gap on purpose: `out-of-scope.json` or `pending.json`, with a reason. Keep `/weed` for the code, and `/witness` for weakened tests.</span>
+<span class="small">Gap on purpose: `out-of-scope.json` or `pending.json`, with a reason · Keep `/weed` for the code, `/witness` for weakened tests.</span>
 
 ---
 ## The gate is exact: same spec and same tests, same verdict, every time
 
-| | Allium's checks (`/propagate`, `/witness`) | scala-allium's gate |
+| | Allium's agents (`/propagate`, `/witness`) | scala-allium's gate |
 |---|---|---|
 | runs as | an LLM agent that follows a skill | plain Scala code in `sbt test` / `scala-cli test` |
-| obligation → test | the agent decides | a tag `obligation:<id>`, matched by code |
-| verdict | a record the agent writes | a test assertion: pass or fail |
-| run it twice | a new model run | **exactly the same result** |
-| when | when someone runs the agent | every build, every author |
+| verdict | a record the agent writes, from the loop's ledger | a test assertion: pass or fail |
+| run it twice | a new agent run: the agent picks the steps | **exactly the same result** |
 | cost | tokens, minutes | free; the check takes under 0.1 s in the demo |
 
 No prompt, no model, no fuzziness: an agent cannot talk the gate into green.
