@@ -37,11 +37,12 @@ style: |
 
 ## Specs that the build can hold you to
 
-**scala-allium** — fail the build when a spec obligation has no test and no written reason
+**Allium** writes down the intent, and even the tests · **scala-allium** keeps the tests in place
 
 <br>
 
-`github.com/Chili-Piper/scala-allium` · examples in `github.com/sideeffffect/scala-allium-presentation`
+`github.com/Chili-Piper/scala-allium`
+examples: `github.com/sideeffffect/scala-allium-presentation`
 
 ---
 ## Your agent can make the build green by deleting a test
@@ -147,7 +148,8 @@ rule Deliver {
 rule Ship {
     when: Shipped(product, quantity)
     requires: quantity > 0
-    requires: product.stock >= quantity  -- what the prose lost
+    -- the sentence the prose lost:
+    requires: product.stock >= quantity
     ensures: product.stock =
         product.stock - quantity
 }
@@ -170,11 +172,11 @@ invariant NonNegativeStock {
 | intent → spec | `/elicit` (or `/distill` from existing code) |
 | check the spec | `allium check` · `allium analyse` |
 | list the tests the spec needs | `allium plan` → **obligations** |
-| write those tests | `/propagate` |
+| write those tests — from the spec, not the code | `/propagate` |
 | find spec ↔ code drift | `/weed` |
-| check coverage and tampering, when an agent runs it | `/witness` — an LLM agent, inside the loop |
+| check a loop's claim: tests pass, none weakened | `/witness` — reads the loop's own ledger |
 
-**Almost.** Allium checks the tests only when an agent runs it. Part 2: the same check in every build.
+**Almost perfect.** One piece is missing: a check, in every build, that those tests are still there → part 2.
 
 <span class="small">CLI: `brew tap juxt/allium && brew install allium`<br>Claude Code: `/plugin marketplace add juxt/claude-plugins`, then `/plugin install allium`</span>
 
@@ -214,10 +216,10 @@ Claude Code + the Allium plugin, in a small Scala project (`demos/start`)
 - someone adds a `requires:` clause → a new obligation, no test
 - a test gets `.ignore` and is skipped forever → it covers nothing
 
-`/propagate` and `/witness` check this — inside an agent loop, with an LLM.
-A human commit, a plain `sbt test`, a CI run: **nothing goes red**.
+`/propagate` and `/witness` check this for an agent loop, from the loop's own ledger.
+A human commit, a plain `sbt test`, a CI run with no loop: **nothing goes red**.
 
-> The missing piece: the same check as a plain, deterministic test.
+> The missing piece: the same check on the repository itself, in every build.
 
 ---
 ## scala-allium: an obligation with no test and no reason fails the build
@@ -228,10 +230,10 @@ A human commit, a plain `sbt test`, a CI run: **nothing goes red**.
 |---|---|
 | an agent deletes a test | no marker → **missing** → red |
 | someone adds a `requires:` | plan re-run on the current spec → a new obligation **missing** → red |
-| a test gets `.ignore` | only a test that *runs* counts → red |
+| a test gets `.ignore` | an ignored test covers nothing → red |
 | a gap is on purpose | `out-of-scope.json` or `pending.json`, with a reason |
 
-No LLM, no agent loop: a plain test in every `sbt test`, for every author.
+No LLM, no agent loop: a plain test in every build (`sbt test`, `scala-cli test`), for every author.
 
 <span class="small">Scala 2.13 and 3 · on Maven Central as `com.chilipiper::allium-*` (0.1.1)</span>
 
@@ -244,7 +246,7 @@ No LLM, no agent loop: a plain test in every `sbt test`, for every author.
 ---
 ## Demo 2: red, green, red, green — the build holds the spec
 
-**Goal: the build stays red until every obligation has a running test.**
+**Goal: the build stays red until every obligation has a test that is not skipped.**
 
 1. add the gate — `ObligationGateSuite.test.scala`, under 30 lines → **red**: every obligation missing
 2. `/allium:propagate` — the AI writes munit tests tagged `obligation:<id>`
@@ -258,7 +260,7 @@ No LLM, no agent loop: a plain test in every `sbt test`, for every author.
 ---
 ## In production: specs grow in increments, and every new test is seen red first
 
-An OAuth authorization server: a dozen specs, hundreds of obligations.
+An OAuth authorization server: a dozen specs, hundreds of obligations — the gate checks all of them, in every build.
 
 - **One spec per increment** — `001-…`, `002-…`; a later spec *supersedes* rules
 - **Red first** — a new scenario must fail before the code changes

@@ -25,7 +25,7 @@ The build is green. But did the code get better? Two things are missing: what be
 
 Part one is about Allium, a specification language from Juxt. You write down what better means, and the AI writes the spec, and even the tests.
 
-Part two is about Scala Allium, a small library. It makes the build fail when one of those tests goes missing. In the second demo, you will see this exact commit turn the build red.
+Part two is about Scala Allium, a small library. It makes the build fail when one of those tests goes missing. In the second demo, you will see this same deletion turn the build red.
 
 <!-- slide: 4 chapter="Part 1. Allium" -->
 Part one. Allium. The problem: your intent is written down nowhere precise.
@@ -63,9 +63,9 @@ There is no HTTP here, no tables, no classes. Only behaviour.
 <!-- slide: 9 -->
 And Allium does almost everything by itself.
 
-The elicit skill turns a conversation into a spec. Allium check and allium analyse find problems in the spec. Allium plan lists the tests that the spec needs: the obligations. The propagate skill writes those tests. Weed finds drift between the spec and the code. And witness checks coverage, and that no test was tampered with.
+The elicit skill turns a conversation into a spec. Allium check and allium analyse find problems in the spec. Allium plan lists the tests that the spec needs: the obligations. The propagate skill writes those tests. Weed finds drift between the spec and the code. And witness checks that an agent's loop really converged, and that no test was weakened.
 
-So Allium even writes the tests. Almost perfect. But it checks the tests only when an agent runs it. The same check in every build is part two. First, a demo.
+So Allium even writes the tests. Almost perfect. But one piece is missing: a check, in every build, that those tests are still there. That is part two. First, a demo.
 
 <!-- slide: 10 chapter="Live demo 1: specify" -->
 Demo one. We specify a tiny warehouse with Allium.
@@ -78,7 +78,7 @@ Here is the starting point: a small Scala CLI project.
 
 Warehouse dot scala has a product with a stock, and two pure functions, deliver and ship. Each returns either a rejection, or the new product.
 
-There is no spec and no test yet. We start with the intent, not with the code.
+The comment points at a spec that does not exist yet, and there is no test. We write the spec now, from the intent.
 
 <!-- demo: d1-elicit -->
 Now we ask the elicit skill for a spec.
@@ -92,12 +92,15 @@ Here is the spec it wrote: the entity, two rules with their preconditions and ou
 
 Your spec will look a bit different. And in an interactive session, elicit asks you questions first.
 
+<!-- demo: d1-check -->
+Allium check finds no errors. Two info lines say that nothing in the spec emits the triggers Deliver and Ship. That is fine: they come from outside.
+
 <!-- demo: d1-plan -->
 Then allium plan lists the obligations.
 
 One for the fields of the entity. One for each rule that succeeds. One for each precondition that can reject. And one for the invariant.
 
-Each obligation has an id, named after its rule. That list is what the tests owe the spec. We commit the spec.
+Each obligation has an id, named after its rule. Look at rule failure Ship 2: you can't ship more than you have. That is the sentence the prose lost on slide five. Now it is an obligation, and its test will come from the spec, not from the code. That list is what the tests owe the spec. We commit the spec.
 
 <!-- slide: 12 chapter="Part 2. scala-allium" -->
 So the intent is written down, and Allium can write the tests. Part two. Scala Allium. The problem: nothing checks that the tests stay.
@@ -105,14 +108,14 @@ So the intent is written down, and Allium can write the tests. Part two. Scala A
 <!-- slide: 13 -->
 Propagate wrote one test per obligation. Then, next week, an agent fixes a red build by deleting a test: the commit from the start. Someone adds a precondition: a new obligation, with no test. A test is ignored, and skipped forever: it covers nothing.
 
-Propagate and witness can check this, inside an agent loop, with an LLM. You could even run witness in CI, but it is an agent run, it costs tokens, and it reads the loop's own records. A human commit, a plain S B T test, a CI run: nothing goes red.
+Propagate and witness check this for an agent loop. You could even run witness in CI. But it is an agent run, it costs tokens, and it checks the loop's own records, not the repository. A human commit, a plain S B T test, a CI run: nothing goes red.
 
-That is the missing piece: the same check, as a plain, deterministic test.
+That is the missing piece: the same check on the repository itself, in every build.
 
 <!-- slide: 14 -->
 That is what Scala Allium does. The gate is a test. It runs the real allium tool on the current spec, and reads the obligation tags on your tests.
 
-Back to next week. An agent deletes a test: no tag, so the obligation is missing, and the build is red. Someone adds a precondition: the plan runs again on the current spec, the new obligation is missing, red. A test is ignored: only a test that runs counts, so red again.
+Back to next week. An agent deletes a test: no tag, so the obligation is missing, and the build is red. Someone adds a precondition: the plan runs again on the current spec, the new obligation is missing, red. A test is ignored: an ignored test covers nothing, so red again.
 
 And a gap on purpose goes into a data file, with a reason.
 
@@ -191,7 +194,7 @@ Green again. Claude implemented the limit, and added two tagged tests: one for t
 Allium wrote the tests, and Scala Allium made sure that they stayed. The spec, the code, and the tests: the AI changed two of them, and the third one held. That is the stool with three legs.
 
 <!-- slide: 17 chapter="Lessons from production" -->
-Some lessons from a production service: an OAuth authorization server, specified and tested this way, with a dozen specs, and hundreds of obligations.
+Some lessons from a production service: an OAuth authorization server, specified and tested this way, with a dozen specs, and hundreds of obligations. The gate checks all of them, in every build.
 
 Write one spec per feature increment. A later spec can supersede older rules.
 
