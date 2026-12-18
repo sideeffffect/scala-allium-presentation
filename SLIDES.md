@@ -265,6 +265,19 @@ No prompt, no model, no fuzziness: an agent cannot talk the gate into green.
 <span class="small">Same spec, tests, data files and pinned CLI → same verdict · Scala 2.13 and 3 · on Maven Central as `com.chilipiper::allium-*` (0.1.1)</span>
 
 ---
+## What scala-allium adds to each Allium tool
+
+| Allium tool | What it checks | What scala-allium adds |
+|---|---|---|
+| `allium check` | the spec is well-formed | runs it as a test, in every build |
+| `allium plan` | which tests the spec needs | each one has a tagged test that is not skipped |
+| `/propagate` | writes the tests, when it runs | keeps them: a deleted or ignored test fails the build |
+| `/weed` | spec ↔ **code** drift, on request | spec ↔ **tests** drift, every build: a new `requires:` goes red |
+| `/witness` | one agent loop did not cheat | every commit, by anyone: no loop, no LLM |
+
+It drives Allium's own pinned CLI: no second source of truth. Keep `/weed` for the code.
+
+---
 <!-- _class: section-break -->
 
 # ▶ Live demo 2

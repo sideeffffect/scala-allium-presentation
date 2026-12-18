@@ -5,7 +5,7 @@ The talk has two live demos. Both use the same tiny warehouse and Claude Code wi
 | Demo | When | Time | What happens |
 |---|---|---|---|
 | [1. Specify](1-specify.md) | after slide 9 (*Allium does almost everything by itself — even the tests*) | ~4 min | `/allium:elicit` writes the spec from a conversation; `allium check`, `allium plan` |
-| [2. Capture](2-capture.md) | after slide 16 (*The gate is exact: same spec and same tests, same verdict, every time*) | ~9 min | add the gate (red), `/allium:propagate` writes tagged tests (green), break a test, change the spec (red), let the AI fix it (green) |
+| [2. Capture](2-capture.md) | after slide 17 (*What scala-allium adds to each Allium tool*) | ~9 min | add the gate (red), `/allium:propagate` writes tagged tests (green), break a test, change the spec (red), let the AI fix it (green) |
 
 The AI does not write the same spec or tests twice. The names of rules and tests change from run to run, and
 so do the number of obligations. That is fine: the guides say what to point at, not what the exact text is.
