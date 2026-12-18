@@ -25,7 +25,7 @@ The build is green. But did the code get better? Two things are missing: what be
 
 Part one is about Allium, a specification language from Juxt. You write down what better means, and the AI writes the spec, and even the tests.
 
-Part two is about Scala Allium, a small library: a plain unit test, with no LLM in it. It makes the build fail when one of those tests goes missing. In the second demo, you will see this same deletion turn the build red.
+Part two: Scala Allium, a plain unit test with no LLM in it. It makes the build fail when one of those tests goes missing. In the second demo, you will see this same deletion turn the build red.
 
 <!-- slide: 4 chapter="Part 1. Allium" -->
 Part one. Allium. The problem: with no precise intent, the tests agree with the code's bugs.
@@ -103,9 +103,9 @@ One for the fields of the entity. One for each rule that succeeds. One for each 
 Each obligation has an id, named after its rule. Look at rule failure Ship 2: you can't ship more than you have. That is the sentence the prose lost on slide five. Now it is an obligation, and its test will come from the spec, not from the code. That list is what the tests owe the spec. We commit the spec.
 
 <!-- slide: 12 -->
-Back to Allium's table. Allium has a tool for every row: the spec, its checks, the obligations, even the tests. You will see propagate write them in demo two. Almost perfect.
+Back to Allium's table. Allium has a tool for every row but the last: the spec, its checks, the obligations, even the tests. You will see propagate write them in demo two. Almost perfect.
 
-But witness is itself an LLM agent, and it checks one loop's run. Remember Henry Garner: no compiler except the LLM. So one row is missing: an exact check with no LLM in it, in every build. Are the tests still there?
+Witness aims for a deterministic verdict. But an LLM agent runs it, only at the end of a loop. Remember Henry Garner: no compiler except the LLM. So one row is missing: an exact check with no LLM in it, in every build. Are the tests still there?
 
 <!-- slide: 13 chapter="Part 2. scala-allium" -->
 Part two. Scala Allium. The problem: nothing checks that the tests stay.
@@ -113,17 +113,17 @@ Part two. Scala Allium. The problem: nothing checks that the tests stay.
 <!-- slide: 14 -->
 Propagate wrote one test per obligation. Then, next week, an agent fixes a red build by deleting a test: the commit from the start. Someone adds a precondition: a new obligation, with no test. A test is ignored, and skipped forever: it covers nothing.
 
-Allium checks the tests through an LLM agent, when one runs. A plain commit, an S B T test, a CI run: nothing goes red.
+Allium's pre-commit hook checks the spec, not the tests. Its agents check the tests only when one runs. A plain commit, an S B T test, a CI run: nothing goes red.
 
 That is the missing piece: an exact check that the machine runs, in every build.
 
 <!-- slide: 15 -->
-That is what Scala Allium does. The gate is an ordinary unit test. It runs allium plan, and every obligation needs a tagged test that runs, or a written reason. Propagate maps obligations to tests, when it runs. The gate checks that map in every build: remove or ignore an obligation's last test, and it goes red. Weed compares the spec with the code. The gate checks that every obligation still has a test: a new precondition goes red. Witness checks one agent loop. The gate checks every commit, with no LLM.
+That is what Scala Allium does. The gate is an ordinary unit test. It runs allium plan, and every obligation needs a tagged test that is not ignored, or a written reason. Propagate maps obligations to tests, when it runs. The gate checks that map in every build: remove or ignore an obligation's last test, and it goes red. Weed compares the spec with the code. The gate compares the spec with the tests: a new precondition with no test goes red. Witness checks one agent loop. The gate checks every commit, with no LLM.
 
 <!-- slide: 16 -->
-And the gate is exact. Allium's own agents decide which test covers which obligation. Witness re-runs the tools, but an agent decides what to run, and writes the record.
+And the gate is exact. With Allium's agents, the agent decides which test covers which obligation, and reports its own count. Witness follows a fixed checklist, but an LLM runs it.
 
-The gate is plain code in your test suite. Its verdict is a test assertion: pass or fail. Run it twice on the same spec and the same tests, and you get exactly the same result. In every build, for every author, for free. In the demo, the check takes less than a tenth of a second.
+The gate is plain code in your test suite. Its verdict is a test assertion: pass or fail. Run it twice on the same spec and the same tests, and you get exactly the same result. And it costs nothing. In the demo, the check takes less than a tenth of a second.
 
 No prompt, no model, no fuzziness. An agent cannot talk the gate into green.
 
