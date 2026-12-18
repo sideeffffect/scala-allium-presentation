@@ -105,7 +105,7 @@ Each obligation has an id, named after its rule. Look at rule failure Ship 2: yo
 <!-- slide: 12 -->
 Back to Allium's table. Allium has a tool for every row: the spec, its checks, the obligations, even the tests. You will see propagate write them in demo two. Almost perfect.
 
-But witness is an agent that checks one loop's run. Nothing checks every build without an LLM. So one row is missing: in every build, are the tests still there?
+But witness is itself an LLM agent, and it checks one loop's run. Remember Henry Garner: no compiler except the LLM. So one row is missing: an exact check, run by the machine, in every build. Are the tests still there?
 
 <!-- slide: 13 chapter="Part 2. scala-allium" -->
 Part two. Scala Allium. The problem: nothing checks that the tests stay.
@@ -113,23 +113,30 @@ Part two. Scala Allium. The problem: nothing checks that the tests stay.
 <!-- slide: 14 -->
 Propagate wrote one test per obligation. Then, next week, an agent fixes a red build by deleting a test: the commit from the start. Someone adds a precondition: a new obligation, with no test. A test is ignored, and skipped forever: it covers nothing.
 
-Allium checks the tests when an agent runs it. A plain commit, an S B T test, a CI run: nothing goes red.
+Allium checks the tests through an LLM agent, when one runs. A plain commit, an S B T test, a CI run: nothing goes red.
 
-That is the missing piece: the same check on the repository itself, in every build.
+That is the missing piece: an exact check that the machine runs, in every build.
 
 <!-- slide: 15 -->
-That is what Scala Allium does. The gate is a test. It plans the current spec, and reads the tags on your tests.
+That is what Scala Allium does. The gate is an ordinary unit test: plain Scala code. It plans the current spec, and reads the tags on your tests.
 
 Back to next week. An agent deletes a test: no tag, so the obligation is missing, and the build is red. Someone adds a precondition: the plan runs again on the current spec, the new obligation is missing, red. A test is ignored: an ignored test covers nothing, so red again.
 
 A gap on purpose needs a written reason.
 
-No LLM, no agent loop: a test in every build. A stool's third leg holds only if something checks it. With Allium alone, that is an LLM. With Scala Allium, it is the build.
+<!-- slide: 16 -->
+And the gate is exact. Allium's own checks run as an LLM agent. Their verdict is the agent's report, and a second run is a new model run.
 
-<!-- slide: 16 chapter="Live demo 2: capture" -->
+The gate is plain code in your test suite. Its verdict is a test assertion: pass or fail. Run it twice on the same spec and the same tests, and you get exactly the same result. In every build, for every author, for free. In the demo, the check takes less than a tenth of a second.
+
+No prompt, no model, no fuzziness. An agent cannot talk the gate into green.
+
+A stool's third leg holds only if something checks it. With Allium alone, that is an LLM. With Scala Allium, it is the machine.
+
+<!-- slide: 17 chapter="Live demo 2: capture" -->
 Demo two. Allium writes the tests, and Scala Allium keeps them.
 
-<!-- slide: 17 -->
+<!-- slide: 18 -->
 We add the gate, and the build goes red, because every obligation is missing.
 
 Then the AI writes tagged tests. We register them, and mark one obligation as out of scope. The build goes green.
@@ -155,7 +162,7 @@ Now we ask the propagate skill for munit tests: one test per obligation, each ta
 
 We tell it to skip the entity fields obligation, and not to touch the gate.
 
-Claude reports six obligations, six covered. That is Allium checking itself, inside the agent. The gate still says zero covered, because we have not registered the suites. The build believes only the tags it can see.
+Claude reports six obligations, six covered. That is Allium checking itself, inside the agent. The gate still says zero covered, because we have not registered the suites. The gate does not take the agent's word. It counts the tags it can see.
 
 <!-- demo: d2-tests -->
 Here are the tests. Ordinary munit tests, one behaviour each, with a name that says which. The tag is the only link to the spec. Look at rule failure Ship 2: shipping six from a stock of five is rejected. That is the test slide five was missing, written from the spec.
@@ -198,7 +205,7 @@ Green again. Claude implemented the limit, and added two tagged tests: one for t
 
 Allium writes the tests. Scala Allium keeps them. The spec, the code, and the tests: the AI changed two of them, and the third one held. That is the stool with three legs.
 
-<!-- slide: 18 chapter="Lessons from production" -->
+<!-- slide: 19 chapter="Lessons from production" -->
 Some lessons from a production service: an OAuth authorization server, specified and tested this way, with a dozen specs, and hundreds of obligations. The gate checks all of them, in every build.
 
 Write one spec per feature increment. A later spec can supersede older rules.
@@ -207,17 +214,17 @@ See it red first: a new scenario must fail before the code changes, or it tests 
 
 And the rules for the agent live in the repository, in an agents file: change the spec first, see the new scenario fail, then change the code.
 
-<!-- slide: 19 chapter="Wrapping up" -->
+<!-- slide: 20 chapter="Wrapping up" -->
 Let's wrap up.
 
-<!-- slide: 20 -->
+<!-- slide: 21 -->
 There are trade-offs. First, can an agent still cheat? Yes, but deleting a test is no longer enough.
 
 To get green again, a cheat has to name the obligation: an empty test with the right tag, or a line in the pending file. That is a line a reviewer can spot.
 
 So guard the guard. Put code owners on the spec folder and on the gate suite, and make the gate a required check.
 
-<!-- slide: 21 -->
+<!-- slide: 22 -->
 The gate checks that a test exists, not that it is good. Review, mutation testing, or the witness skill judge the test.
 
 Failure ids count the clauses. Add new clauses at the end, or re-tag, or an old tag can sit on the wrong clause.
@@ -226,18 +233,18 @@ And a wrong spec gives wrong tests, consistently.
 
 In return, the spec, the code, and the tests stay three separate legs. And the build tells you the moment one of them is missing.
 
-<!-- slide: 22 -->
+<!-- slide: 23 -->
 Two problems, two tools.
 
 Allium does almost everything: the spec, its checks, the obligations, and even the tests. The LLM drafts them, and you approve them.
 
-Scala Allium is the missing piece. An obligation with no test and no reason fails the build. And every exception is explicit, with a reason.
+Scala Allium is the missing piece: an exact unit test, with no LLM in it. An obligation with no test and no reason fails the build. And every exception is explicit, with a reason.
 
 Allium writes the tests. Scala Allium keeps them.
 
 To try it, clone the repository of this talk, and run the tests of example two. It is green. Then delete one tag, and run it again. Red.
 
-<!-- slide: 23 -->
+<!-- slide: 24 -->
 Thank you.
 
 The links are on the slide. To find this talk with all its runnable examples, search GitHub for scala allium presentation.

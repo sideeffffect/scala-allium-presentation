@@ -210,7 +210,9 @@ Claude Code + the Allium plugin, in a small Scala project (`demos/start`)
 | ✓ write those tests — expected results from the spec | `/propagate` |
 | ✓ find spec ↔ code drift | `/weed` |
 | ✓ after an agent loop: did it cheat? | `/witness` — that loop's run only |
-| ✗ **every build, with no LLM: are the tests still there?** | — |
+| ✗ **an exact check, run by the machine in every build: are the tests still there?** | — |
+
+Allium has *"no compiler except for the LLM"*. The last piece must not need one.
 
 ---
 <!-- _class: section-break -->
@@ -227,15 +229,15 @@ Claude Code + the Allium plugin, in a small Scala project (`demos/start`)
 - someone adds a `requires:` clause → a new obligation, no test
 - a test gets `.ignore` and is skipped forever → it covers nothing
 
-Allium checks the tests when an agent runs it.
+Allium checks the tests through an LLM agent, when one runs.
 A plain commit, `sbt test`, a CI run: **nothing goes red**.
 
-> The missing piece: the same check on the repository itself, in every build.
+> The missing piece: an **exact** check that the machine runs, in every build.
 
 ---
 ## scala-allium: an obligation with no test and no reason fails the build
 
-> **The gate is a test.** It runs `allium plan` (a pinned, checksummed CLI) and reads the tags `obligation:<id>` on your tests.
+> **The gate is an ordinary unit test.** Plain Scala code runs `allium plan` (a pinned, checksummed CLI) and reads the tags `obligation:<id>` on your tests.
 
 | Next week… | The gate |
 |---|---|
@@ -244,8 +246,20 @@ A plain commit, `sbt test`, a CI run: **nothing goes red**.
 | a test gets `.ignore` | an ignored test covers nothing → red |
 | a gap is on purpose | `out-of-scope.json` or `pending.json`, with a reason |
 
-No LLM, no agent loop: a plain test in every build (`sbt test`, `scala-cli test`).
 **Allium writes the tests. scala-allium keeps them.**
+
+---
+## The gate is exact: same spec and same tests, same verdict, every time
+
+| | Allium's checks (`/propagate`, `/witness`) | scala-allium's gate |
+|---|---|---|
+| runs as | an LLM agent that follows a skill | plain Scala code in `sbt test` / `scala-cli test` |
+| verdict | the agent's report | a test assertion: pass or fail |
+| run it twice | a new model run | **exactly the same result** |
+| when | when someone runs the agent | every build, every author |
+| cost | tokens, minutes | free; the check takes under 0.1 s in the demo |
+
+No prompt, no model, no fuzziness: an agent cannot talk the gate into green.
 
 <span class="small">Scala 2.13 and 3 · on Maven Central as `com.chilipiper::allium-*` (0.1.1)</span>
 
@@ -315,7 +329,7 @@ In return: spec, code and tests stay **three separate legs**.
 1. A precise spec, separate from the code — the LLM drafts, **you** approve
 2. `allium plan` names the obligations; `/propagate` writes the tests
 
-**Nothing checks that the tests stay → scala-allium** — every build checks them
+**Nothing checks that the tests stay → scala-allium** — an exact unit test, no LLM, in every build
 
 3. An obligation with no test and no reason **fails the build**
 4. Every exception is explicit, with a reason

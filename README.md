@@ -7,6 +7,7 @@ A 28-minute talk in two parts, each a problem and the tool that solves it:
    as a spec, and its skills even write the tests from it.
 2. **[scala-allium](https://github.com/Chili-Piper/scala-allium)**. Problem: nothing checks that those tests
    stay. scala-allium fails the build when an obligation of `allium plan` has no test and no written reason.
+   It is an ordinary, exact unit test: no LLM, same spec and same tests give the same verdict every time.
 
 In one line: **Allium writes the tests. scala-allium keeps them.**
 
