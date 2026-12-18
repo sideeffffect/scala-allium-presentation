@@ -175,7 +175,7 @@ Green. Six obligations covered, one out of scope, and none missing. The invarian
 <!-- demo: d2-break -->
 Remember the commit from the start: an agent deletes a test to get a build green. Here, we delete the test for the second precondition of Ship.
 
-Red. The gate names the spec, the obligation, and the requires clause that no test checks any more. Look higher up: the warehouse suite still passes, four tests, zero failed. Without the gate, this change is green, like the commit on slide two. Only the gate goes red. In your project, this red run happens on a branch, and nobody hears about it. We restore the file.
+Red. The gate names the spec, the obligation, and the requires clause that no test checks any more. Look higher up: the warehouse suite still passes, four tests, zero failed. Without the gate, this change is green, like the commit on slide two. Only the gate goes red. We restore the file.
 
 <!-- demo: d2-tend -->
 Now the requirements change. A single shipment may not be larger than a configurable maximum, one hundred by default.
@@ -200,7 +200,7 @@ Green again. Claude implemented the limit, and added two tagged tests: one for t
 Allium writes the tests. Scala Allium keeps them. The spec, the code, and the tests: the AI changed two of them, and the third one held. That is the stool with three legs.
 
 <!-- slide: 19 chapter="The invisible save" -->
-People ask: how many bugs did the gate catch in production? I can't give you a number. Not because it caught none. When a test works, nothing breaks, nothing gets past CI, and nobody writes it down. You only hear about tests when they are missing, like the commit on slide two.
+People ask: how many bugs did the gate catch in production? I have no number, and that is the point. When a test works, nothing reaches main, and nobody writes it down. You only hear about tests when they are missing.
 
 The save is a red run on a branch. The agent puts the test back, and the pull request is clean. So the demo is the evidence: you saw the red run that nobody normally sees.
 
@@ -228,11 +228,11 @@ In return, the spec, the code, and the tests stay three separate legs. And the b
 <!-- slide: 23 -->
 Two problems, two tools.
 
-Allium does almost everything: the spec, its checks, the obligations, and even the tests.
+Allium does almost everything: the spec, its checks, the obligations, and even the tests. The LLM drafts them, and you approve them.
 
-Scala Allium is the missing piece: an exact unit test, with no LLM in it. An agent cannot talk it into green. An obligation with no test and no reason fails the build. And every exception is explicit, with a reason.
+Scala Allium is the missing piece: an exact unit test, with no LLM in it. An agent cannot talk it into green. An obligation with no test and no written reason fails the build.
 
-You will rarely notice the gate. When it works, nothing happens.
+You will rarely notice the gate. Its saves stay on a branch.
 
 Allium writes the tests. Scala Allium keeps them.
 

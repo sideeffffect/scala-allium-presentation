@@ -286,15 +286,15 @@ No prompt, no model, no fuzziness: an agent cannot talk the gate into green.
 <span class="small">Script: `demos/2-capture.md`. If the demo fails: recorded clips of each step, and the backup slides.</span>
 
 ---
-## When the gate works, nothing happens, so you never hear about it
+## A gate's saves stay on a branch, so you never hear about them
 
 ```text
 agent deletes a test → gate: red → agent puts it back → PR: clean
                        └─ the save: a red run on a branch, never merged
 ```
 
-- A save leaves no incident, no postmortem, no number to show
-- The stories you hear come from builds with no gate: `fix: make CI green`
+- A save leaves no incident and no postmortem, only a red run in CI history
+- The stories you hear are the misses, like `fix: make CI green`
 - So the demo is the evidence: the red run that nobody normally sees
 
 <span class="small">In use on an OAuth authorization server: a dozen specs, hundreds of obligations, checked in every build. Its lessons: backup slides.</span>
@@ -363,16 +363,6 @@ Dave Farley, *"The Industry Is Catching Up: The Only Way to Generate AI Code Tha
 
 # Backup slides
 ## The demo steps, with the code from `examples/`
-
-
----
-## Lessons from production: one spec per increment, red first
-
-An OAuth authorization server: a dozen specs, hundreds of obligations — the gate checks all of them, in every build.
-
-- **One spec per increment** — `001-…`, `002-…`; a later spec can replace older rules
-- **Red first** — a new scenario must fail before the code changes
-- **The agent's rules live in `AGENTS.md`**: spec first, see it red, then code
 
 ---
 ## The five statuses of an obligation
@@ -650,3 +640,12 @@ The **step** picks the technique (example, property, clock, vectors).
 | `allium-scalacheck` | `InvariantProperty`: an invariant after every step of random operation sequences |
 
 Errors are typed values: `Either[E <: Exception, A]`, `.orThrow` in tests.
+
+---
+## Lessons from production: one spec per increment, red first
+
+An OAuth authorization server: a dozen specs, hundreds of obligations — the gate checks all of them, in every build.
+
+- **One spec per increment** — `001-…`, `002-…`; a later spec can replace older rules
+- **Red first** — a new scenario must fail before the code changes
+- **The agent's rules live in `AGENTS.md`**: spec first, see it red, then code
