@@ -107,16 +107,16 @@ A statement of intent that is
 - **precise** — contradictions and gaps become visible
 - **checkable** — it names the tests it needs: the *obligations*
 
-> *"Having a completely separate way of specifying what the system should do
-> isn't duplication… it's providing the kind of resilience that you get from also
-> having tests. … It's a bit like three legs of a stool."* — Henry Garner (JUXT)
+> *"…LLMs tend to update both the code and the tests at the same time… You've got no fixed points
+> around which to check that those changes are correct."* …
+> *"you've got that kind of fixed point. It's a bit like three legs of a stool."* — Henry Garner (JUXT)
 
 ---
 ## Allium is a spec language that humans read and the LLM writes
 
 > **An LLM-native specification language** — by JUXT, `allium-lang.org`
 
-- **LLM-native**: *"no runtime except for the LLM, no compiler except for the LLM"*
+- **LLM-native**: *"there's no runtime except for the LLM. There's no compiler except for the LLM."*
 - more rigorous than prose, less formal than TLA+
 - a spec is typically **5–50 % of the size of the code**
 
@@ -174,9 +174,7 @@ invariant NonNegativeStock {
 | list the tests the spec needs | `allium plan` → **obligations** |
 | write those tests — from the spec, not the code | `/propagate` |
 | find spec ↔ code drift | `/weed` |
-| check a loop's claim: tests pass, none weakened | `/witness` — reads the loop's own ledger |
-
-**Almost perfect.** One piece is missing: a check, in every build, that those tests are still there → part 2.
+| after an agent loop: tests pass, none weakened | `/witness` — against that loop's ledger |
 
 <span class="small">CLI: `brew tap juxt/allium && brew install allium`<br>Claude Code: `/plugin marketplace add juxt/claude-plugins`, then `/plugin install allium`</span>
 
@@ -194,12 +192,23 @@ invariant NonNegativeStock {
 Claude Code + the Allium plugin, in a small Scala project (`demos/start`)
 
 1. `/allium:elicit` — *"I want an Allium spec for a tiny warehouse…"*
-   - one prompt with all the answers (asked interactively, `/elicit` asks questions first)
+   - recording: one prompt with all the answers; live, `/elicit` asks questions first
 2. read the spec: `entity`, `rule`, `requires`, `ensures`, `invariant`
 3. `allium check specs/` — the CLI keeps the spec honest
 4. `allium plan specs/001-stock.allium` — the obligations
 
 <span class="small">Script: `demos/1-specify.md`. The AI writes a different spec each time — that's fine. `/propagate` writes the tests in demo 2.</span>
+
+---
+## Allium does almost everything — one piece is missing
+
+| | Allium |
+|---|---|
+| ✓ the intent, written down precisely | `/elicit` |
+| ✓ the spec, checked | `allium check` · `allium analyse` |
+| ✓ the tests the spec needs, named | `allium plan` |
+| ✓ those tests, written from the spec | `/propagate` |
+| ✗ **a check, in every build, that the tests are still there** | — |
 
 ---
 <!-- _class: section-break -->
@@ -216,8 +225,8 @@ Claude Code + the Allium plugin, in a small Scala project (`demos/start`)
 - someone adds a `requires:` clause → a new obligation, no test
 - a test gets `.ignore` and is skipped forever → it covers nothing
 
-`/propagate` and `/witness` check this for an agent loop, from the loop's own ledger.
-A human commit, a plain `sbt test`, a CI run with no loop: **nothing goes red**.
+`/propagate` fills gaps when it runs. `/witness` checks a loop's run against that loop's ledger.
+Neither re-plans the current spec. A plain commit, `sbt test`, a CI run: **nothing goes red**.
 
 > The missing piece: the same check on the repository itself, in every build.
 
@@ -262,7 +271,7 @@ No LLM, no agent loop: a plain test in every build (`sbt test`, `scala-cli test`
 
 An OAuth authorization server: a dozen specs, hundreds of obligations — the gate checks all of them, in every build.
 
-- **One spec per increment** — `001-…`, `002-…`; a later spec *supersedes* rules
+- **One spec per increment** — `001-…`, `002-…`; a later spec can replace older rules
 - **Red first** — a new scenario must fail before the code changes
 - **The agent's rules live in `AGENTS.md`**: spec first, see it red, then code
 
@@ -296,7 +305,7 @@ test("x".tag(obligation("rule-failure.Ship.2"))) {}  // empty, but "covered"
 In return: spec, code and tests stay **three separate legs**.
 
 ---
-## Takeaways: Allium pins down the intent, scala-allium pins down the tests
+## Takeaways: Allium writes the spec and the tests; scala-allium keeps the tests there
 
 **Allium** — almost everything: the spec, its checks, the obligations, even the tests
 
