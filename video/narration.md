@@ -118,30 +118,21 @@ Allium checks the tests through an LLM agent, when one runs. A plain commit, an 
 That is the missing piece: an exact check that the machine runs, in every build.
 
 <!-- slide: 15 -->
-That is what Scala Allium does. The gate is an ordinary unit test: plain Scala code. It plans the current spec, and reads the tags on your tests.
+That is what Scala Allium does. The gate is an ordinary unit test, and here is what it adds to each Allium tool. Allium check and allium plan now run as tests, in every build. Propagate maps each obligation to a test, when it runs. The gate checks that map again, in every build, so a deleted or ignored test fails. Weed finds drift between the spec and the code. The gate finds drift between the spec and the tests, so a new precondition goes red. And witness checks one agent loop. The gate checks every commit, by anyone.
 
-Back to next week. An agent deletes a test: no tag, so the obligation is missing, and the build is red. Someone adds a precondition: the plan runs again on the current spec, the new obligation is missing, red. A test is ignored: an ignored test covers nothing, so red again.
-
-A gap on purpose needs a written reason.
+A gap on purpose needs a written reason. And it runs Allium's own tool: no second source of truth.
 
 <!-- slide: 16 -->
-And the gate is exact. Allium's own checks run as an LLM agent. The agent decides which test covers which obligation. Witness re-runs tools, but a second run is a new model run.
+And the gate is exact. Allium's own checks run as an LLM agent. The agent decides which test covers which obligation. Witness re-runs the tools, but an agent decides what to run, and writes the record.
 
 The gate is plain code in your test suite. Its verdict is a test assertion: pass or fail. Run it twice on the same spec and the same tests, and you get exactly the same result. In every build, for every author, for free. In the demo, the check takes less than a tenth of a second.
 
 No prompt, no model, no fuzziness. An agent cannot talk the gate into green.
 
-<!-- slide: 17 -->
-So what does Scala Allium add to the tools Allium already has?
-
-Allium check says the spec is well formed. The gate runs it as a test, in every build. Allium plan says which tests the spec needs. The gate checks that each one has a tagged test that is not skipped. Propagate writes the tests. The gate keeps them. Weed finds drift between the spec and the code. The gate finds drift between the spec and the tests, in every build. And witness checks one agent loop. The gate checks every commit, by anyone.
-
-It drives Allium's own command line tool, so there is no second source of truth. And you keep weed for the code.
-
-<!-- slide: 18 chapter="Live demo 2: capture" -->
+<!-- slide: 17 chapter="Live demo 2: capture" -->
 Demo two. Allium writes the tests, and Scala Allium keeps them.
 
-<!-- slide: 19 -->
+<!-- slide: 18 -->
 We add the gate, and the build goes red, because every obligation is missing.
 
 Then the AI writes tagged tests. We register them, and mark one obligation as out of scope. The build goes green.
@@ -210,7 +201,7 @@ Green again. Claude implemented the limit, and added two tagged tests: one for t
 
 Allium writes the tests. Scala Allium keeps them. The spec, the code, and the tests: the AI changed two of them, and the third one held. That is the stool with three legs.
 
-<!-- slide: 20 chapter="Lessons from production" -->
+<!-- slide: 19 chapter="Lessons from production" -->
 Some lessons from a production service: an OAuth authorization server, specified and tested this way, with a dozen specs, and hundreds of obligations. The gate checks all of them, in every build.
 
 Write one spec per feature increment. A later spec can supersede older rules.
@@ -219,17 +210,17 @@ See it red first: a new scenario must fail before the code changes, or it tests 
 
 And the rules for the agent live in the repository, in an agents file: change the spec first, see the new scenario fail, then change the code.
 
-<!-- slide: 21 chapter="Wrapping up" -->
+<!-- slide: 20 chapter="Wrapping up" -->
 Let's wrap up.
 
-<!-- slide: 22 -->
+<!-- slide: 21 -->
 An agent cannot talk the gate into green. But can it still cheat, by editing files? Yes, but deleting a test is no longer enough.
 
 To get green again, a cheat has to name the obligation: an empty test with the right tag, or a line in the pending file. That is a line a reviewer can spot.
 
 So guard the guard. Put code owners on the spec folder and on the gate suite, and make the gate a required check.
 
-<!-- slide: 23 -->
+<!-- slide: 22 -->
 The gate checks that a test exists, not that it is good. Review, mutation testing, or the witness skill judge the test.
 
 Failure ids count the clauses. Add new clauses at the end, or re-tag, or an old tag can sit on the wrong clause.
@@ -238,7 +229,7 @@ And a wrong spec gives wrong tests, consistently.
 
 In return, the spec, the code, and the tests stay three separate legs. And the build tells you the moment one of them is missing.
 
-<!-- slide: 24 -->
+<!-- slide: 23 -->
 Two problems, two tools.
 
 Allium does almost everything: the spec, its checks, the obligations, and even the tests. The LLM drafts them, and you approve them.
@@ -249,7 +240,7 @@ Allium writes the tests. Scala Allium keeps them.
 
 To try it, clone the repository of this talk, and run the tests of example two. It is green. Then delete one tag, and run it again. Red.
 
-<!-- slide: 25 -->
+<!-- slide: 24 -->
 Thank you.
 
 The links are on the slide. To find this talk with all its runnable examples, search GitHub for scala allium presentation.

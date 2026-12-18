@@ -237,16 +237,17 @@ A plain commit, `sbt test`, a CI run: **nothing goes red**.
 ---
 ## scala-allium: an obligation with no test and no reason fails the build
 
-> **The gate is an ordinary unit test.** Plain Scala code runs `allium plan` (a pinned, checksummed CLI) and reads the tags `obligation:<id>` on your tests.
+> **The gate is an ordinary unit test.** It runs `allium plan` (pinned, checksummed) and reads the `obligation:<id>` tags.
 
-| Next week… | The gate |
-|---|---|
-| an agent deletes a test | no tag → **missing** → red |
-| someone adds a `requires:` | plan re-run on the current spec → a new obligation **missing** → red |
-| a test gets `.ignore` | an ignored test covers nothing → red |
-| a gap is on purpose | `out-of-scope.json` or `pending.json`, with a reason |
+| Allium tool | What it does | What scala-allium adds |
+|---|---|---|
+| `allium check` | the spec is well-formed | runs it as a test, in every build |
+| `allium plan` | lists the tests the spec needs | each one has a tagged test that runs, or a written reason |
+| `/propagate` | writes tests, maps obligations to them, when it runs | re-checks that map in every build: a deleted or ignored test fails |
+| `/weed` | spec ↔ **code** drift, when an agent runs it | spec ↔ **tests** drift, every build: a new `requires:` goes red |
+| `/witness` | one agent loop did not cheat | every commit, by anyone: no loop, no LLM |
 
-**Allium writes the tests. scala-allium keeps them.**
+<span class="small">A gap on purpose: `out-of-scope.json` or `pending.json`, with a reason. Keep `/weed` for the code, and `/witness` for weakened tests.</span>
 
 ---
 ## The gate is exact: same spec and same tests, same verdict, every time
@@ -261,21 +262,9 @@ A plain commit, `sbt test`, a CI run: **nothing goes red**.
 | cost | tokens, minutes | free; the check takes under 0.1 s in the demo |
 
 No prompt, no model, no fuzziness: an agent cannot talk the gate into green.
+**Allium writes the tests. scala-allium keeps them.**
 
 <span class="small">Same spec, tests, data files and pinned CLI → same verdict · Scala 2.13 and 3 · on Maven Central as `com.chilipiper::allium-*` (0.1.1)</span>
-
----
-## What scala-allium adds to each Allium tool
-
-| Allium tool | What it checks | What scala-allium adds |
-|---|---|---|
-| `allium check` | the spec is well-formed | runs it as a test, in every build |
-| `allium plan` | which tests the spec needs | each one has a tagged test that is not skipped |
-| `/propagate` | writes the tests, when it runs | keeps them: a deleted or ignored test fails the build |
-| `/weed` | spec ↔ **code** drift, on request | spec ↔ **tests** drift, every build: a new `requires:` goes red |
-| `/witness` | one agent loop did not cheat | every commit, by anyone: no loop, no LLM |
-
-It drives Allium's own pinned CLI: no second source of truth. Keep `/weed` for the code.
 
 ---
 <!-- _class: section-break -->
