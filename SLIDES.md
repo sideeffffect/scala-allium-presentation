@@ -286,18 +286,20 @@ No prompt, no model, no fuzziness: an agent cannot talk the gate into green.
 <span class="small">Script: `demos/2-capture.md`. If the demo fails: recorded clips of each step, and the backup slides.</span>
 
 ---
-## A gate's saves stay on a branch, so you never hear about them
+## A gate's saves stay on a branch, so nobody else hears about them
+
+How a save looks:
 
 ```text
 agent deletes a test → gate: red → agent puts it back → PR: clean
                        └─ the save: a red run on a branch, never merged
 ```
 
-- A save leaves no incident and no postmortem, only a red run in CI history
+- A save leaves no incident and no postmortem, only a red run on a branch or a laptop
 - The stories you hear are the misses, like `fix: make CI green`
 - So the demo is the evidence: the red run that nobody normally sees
 
-<span class="small">In use on an OAuth authorization server: a dozen specs, hundreds of obligations, checked in every build. Its lessons: backup slides.</span>
+<span class="small">In use on an OAuth authorization server: a dozen specs, hundreds of obligations, every build. Saves are not counted. Lessons: last backup slide.</span>
 
 ---
 <!-- _class: section-break -->
