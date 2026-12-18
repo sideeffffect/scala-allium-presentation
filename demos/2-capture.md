@@ -32,12 +32,14 @@ scala-cli test .
 ```
 
 ```text
-specs/001-stock.allium: rule-failure.Ship.2 — Verify rule Ship is rejected when requires clause fails
-  [product.stock >= quantity]: no test carries a marker for rule-failure.Ship.2
-…
 001-stock: 7 obligations, 0 covered, 7 uncovered (… missing: 7)
 ==> X ObligationGateSuite.every obligation is covered
+…
+specs/001-stock.allium: rule-failure.Ship.2 — Verify rule Ship is rejected when requires clause fails
+  [quantity <= product.stock]: no test carries a marker for rule-failure.Ship.2
 ```
+
+(The clause text depends on the spec that Claude wrote.)
 
 > "Every obligation from the plan is now a failing assertion. The message names the spec, the obligation and the
 > clause."
@@ -64,7 +66,7 @@ Run `scala-cli test .` and stop when your suites pass.
 While it works, talk about the split: **the AI drafts the tests, the human approves them**. The tags are the
 only link between a test and the spec.
 
-Open `WarehouseSuite.test.scala` when it is done. Point at one `.tag(obligation("rule-failure.…"))`.
+Open `WarehouseSuite.test.scala` when it is done. Point at the `rule-failure.Ship.2` test: the test that slide 5 was missing, now written from the spec.
 The AI says the gate is still red: it was told not to touch the gate.
 
 ## 4. Green (1–2 min, by hand)

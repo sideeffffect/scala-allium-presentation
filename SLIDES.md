@@ -120,7 +120,7 @@ A statement of intent that is
 - more rigorous than prose, less formal than TLA+
 - a spec is typically **5–50 % of the size of the code**
 
-<span class="small">Quotes: Henry Garner on Developer Voices · `allium-lang.org` · Allium = the onion family, like Cucumber and Gherkin</span>
+<span class="small">Quotes: Henry Garner on Developer Voices · `allium-lang.org` · Allium = the onion genus: a plant name, like Cucumber and Gherkin</span>
 
 ---
 ## A whole spec fits on one slide: a tiny warehouse
@@ -172,7 +172,7 @@ invariant NonNegativeStock {
 | intent → spec | `/elicit` (or `/distill` from existing code) |
 | check the spec | `allium check` · `allium analyse` |
 | list the tests the spec needs | `allium plan` → **obligations** |
-| write those tests — from the spec, not the code | `/propagate` |
+| write those tests — expected results from the spec | `/propagate` |
 | find spec ↔ code drift | `/weed` |
 | after an agent loop: did it cheat? | `/witness` — that loop's run only |
 
@@ -207,10 +207,10 @@ Claude Code + the Allium plugin, in a small Scala project (`demos/start`)
 | ✓ intent → spec | `/elicit` (or `/distill` from existing code) |
 | ✓ check the spec | `allium check` · `allium analyse` |
 | ✓ list the tests the spec needs | `allium plan` → **obligations** |
-| ✓ write those tests — from the spec, not the code | `/propagate` |
+| ✓ write those tests — expected results from the spec | `/propagate` |
 | ✓ find spec ↔ code drift | `/weed` |
 | ✓ after an agent loop: did it cheat? | `/witness` — that loop's run only |
-| ✗ **every commit, every build: are the tests still there?** | — |
+| ✗ **every build, with no LLM: are the tests still there?** | — |
 
 ---
 <!-- _class: section-break -->
@@ -258,7 +258,7 @@ No LLM, no agent loop: a plain test in every build (`sbt test`, `scala-cli test`
 ---
 ## Demo 2: red, green, red, green — the build holds the spec
 
-**Goal: the build stays red until every obligation has a test that is not skipped.**
+**Goal: the build stays red until every obligation has a test that runs, or a written reason.**
 
 1. add the gate — `ObligationGateSuite.test.scala`, under 30 lines → **red**: every obligation missing
 2. `/allium:propagate` — the AI writes munit tests tagged `obligation:<id>`
@@ -310,12 +310,12 @@ In return: spec, code and tests stay **three separate legs**.
 ---
 ## Takeaways: Allium writes the tests. scala-allium keeps them.
 
-**Allium** — almost everything: the spec, its checks, the obligations, even the tests
+**No precise intent → Allium** — the spec, its checks, the obligations, even the tests
 
 1. A precise spec, separate from the code — the LLM drafts, **you** approve
 2. `allium plan` names the obligations; `/propagate` writes the tests
 
-**scala-allium** — the missing piece: every build checks that the tests stay
+**Nothing checks that the tests stay → scala-allium** — every build checks them
 
 3. An obligation with no test and no reason **fails the build**
 4. Every exception is explicit, with a reason

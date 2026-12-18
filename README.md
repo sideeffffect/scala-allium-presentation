@@ -1,6 +1,6 @@
 # scala-allium-presentation
 
-A 30-minute talk in two parts, each a problem and the tool that solves it:
+A 28-minute talk in two parts, each a problem and the tool that solves it:
 
 1. **[Allium](https://juxt.github.io/allium/)**, the behavioural specification language by JUXT.
    Problem: with no precise intent, the tests agree with the code's bugs. Allium writes the intent down

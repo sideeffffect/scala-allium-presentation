@@ -103,9 +103,9 @@ One for the fields of the entity. One for each rule that succeeds. One for each 
 Each obligation has an id, named after its rule. Look at rule failure Ship 2: you can't ship more than you have. That is the sentence the prose lost on slide five. Now it is an obligation, and its test will come from the spec, not from the code. That list is what the tests owe the spec. We commit the spec.
 
 <!-- slide: 12 -->
-Back to Allium's table. Every row is done: the spec, its checks, the obligations, even the tests, written from the spec. Almost perfect.
+Back to Allium's table. Allium has a tool for every row: the spec, its checks, the obligations, even the tests. You will see propagate write them in demo two. Almost perfect.
 
-But witness checks one agent loop's run. Nothing checks every commit. So one row is missing: in every build, are the tests still there?
+But witness is an agent that checks one loop's run. Nothing checks every build without an LLM. So one row is missing: in every build, are the tests still there?
 
 <!-- slide: 13 chapter="Part 2. scala-allium" -->
 Part two. Scala Allium. The problem: nothing checks that the tests stay.
@@ -158,7 +158,7 @@ We tell it to skip the entity fields obligation, and not to touch the gate.
 Claude reports six obligations, six covered. That is Allium checking itself, inside the agent. The gate still says zero covered, because we have not registered the suites. The build believes only the tags it can see.
 
 <!-- demo: d2-tests -->
-Here are the tests. Ordinary munit tests, one behaviour each, with a name that says which. The tag is the only link to the spec.
+Here are the tests. Ordinary munit tests, one behaviour each, with a name that says which. The tag is the only link to the spec. Look at rule failure Ship 2: shipping six from a stock of five is rejected. That is the test slide five was missing, written from the spec.
 
 The AI drafts the tests. A human approves them.
 
