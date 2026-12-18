@@ -16,89 +16,62 @@ By the end of this talk, you can do this in your own project.
 <!-- slide: 1 chapter="Allium + Scala" -->
 What stops an AI agent from deleting a test, just to make the build green? This talk is about specs that the build can hold you to.
 
-Allium is a specification language from Juxt. Scala Allium is a small library that connects an Allium spec to your Scala tests.
+It has two parts. Each starts with a problem, and then shows the tool that solves it.
 
 <!-- slide: 2 chapter="The problem in one commit" -->
-Here is a commit that an AI agent could make today. The message says: make CI green. The change deletes twelve lines of a test suite.
+Here is a commit that an AI agent could make today. The message says: make CI green. The change deletes three lines of a test suite.
 
-The build is green. But did the code get better? Nothing in the build can tell you.
+The build is green. But did the code get better? Two things are missing: what better means, and a build that checks it.
 
-Has that happened to you? It happens more often now, because agents are very good at making red builds green.
+Part one is about Allium, a specification language from Juxt. You write down what better means, and the AI writes the spec, and even the tests.
 
-And in the second demo, you will see this kind of change turn the build red.
+Part two is about Scala Allium, a small library. It makes the build fail when one of those tests goes missing. In the second demo, you will see this exact commit turn the build red.
 
-All the code is in the repository on the first slide, and every example runs with Scala CLI.
+<!-- slide: 4 chapter="Part 1. Allium" -->
+Part one. Allium. The problem: your intent is written down nowhere precise.
 
-<!-- slide: 4 chapter="1. The problem" -->
-Part one. The problem.
+<!-- slide: 5 -->
+Here is the problem, in a small example. It is made up, but you have seen this.
+
+The Markdown spec says: shipping reduces the stock, and we never ship more than we have. The code ships anything. And the AI wrote a test from the code, so the test expects a stock of minus one. And it is green.
+
+The prose said it. Nothing failed when the code ignored it. And the test agrees with the bug, because it came from the code. A prose spec is just a prompt with a longer word count.
+
+AI makes code cheap. Knowing what the code should do, and checking it, is the bottleneck now.
 
 <!-- slide: 6 -->
-AI makes producing code cheap. Knowing that the code is right is now the bottleneck. There are two tempting answers, and neither of them works.
-
-The first one: let the AI write the tests too. But a test generated from the code can only confirm that the code does what it already does. The intent has to come from somewhere else.
-
-The second one: write the spec in Markdown. But human language hides contradictions and gaps. And when the code ignores the prose, nothing goes red. A prose specification is just a prompt with a longer word count.
-
-On top of that, models tend to change the code and the tests together. So there is no fixed point.
-
-<!-- slide: 7 -->
 What we want instead is a statement of intent with three properties.
 
-It is separate from the code: it says what, never how. It is precise, so contradictions and gaps become visible. And it is checkable: the build goes red when the code stops honouring it.
+It is separate from the code: it says what, never how. It is precise, so contradictions and gaps become visible. And it is checkable: it names the tests it needs.
 
-Henry Garner from Juxt compares this to a stool with three legs: the spec, the code, and the tests. Change any two of them, and the third one is the fixed point that tells you something broke.
+Henry Garner from Juxt compares this to a stool with three legs: the spec, the code, and the tests. Change any two of them, and the third one tells you that something broke.
 
-<!-- slide: 8 chapter="2. What is Allium?" -->
-Part two. What is Allium?
+<!-- slide: 7 -->
+That is Allium: an LLM native specification language. As Henry Garner puts it, there is no runtime except the LLM, and no compiler except the LLM. Humans read it. The LLM writes most of it.
 
-<!-- slide: 9 -->
-Allium is an LLM native specification language from Juxt. As Henry Garner puts it, there is no runtime except the LLM, and no compiler except the LLM. Humans read it. The LLM writes most of it.
-
-It is more rigorous than prose, and less formal than TLA plus. And a spec is typically five to fifty percent of the size of the code it describes.
-
-And the name? Like Cucumber and Gherkin, it is a plant: Allium is the onion family. As the read me says, it may produce tears during the peeling, but never at the table.
-
-<!-- slide: 10 -->
+<!-- slide: 8 -->
 Here is a complete spec for a tiny warehouse.
-
-The entity Product has a stock, which is an integer.
 
 The rule Deliver says: when a delivery of some quantity arrives, the quantity must be positive, and afterwards, the stock grows by that quantity.
 
-The rule Ship is the same in reverse, with one more precondition: we can't ship more than we have.
+The rule Ship is the same in reverse, with one more precondition: we can't ship more than we have. That is the sentence that the prose lost. Allium plan turns it into an obligation, and that is the test we delete in demo two.
 
 And the invariant Non Negative Stock says that the stock of every product is never negative.
 
 There is no HTTP here, no tables, no classes. Only behaviour.
 
-<!-- slide: 12 chapter="3. Working with Allium" -->
-Part three. Working with Allium.
+<!-- slide: 9 -->
+And Allium does almost everything by itself.
 
-<!-- slide: 13 -->
-There are two kinds of tools.
+The elicit skill turns a conversation into a spec. Allium check and allium analyse find problems in the spec. Allium plan lists the tests that the spec needs: the obligations. The propagate skill writes those tests. Weed finds drift between the spec and the code. And witness checks coverage, and that no test was tampered with.
 
-The first is a command line tool. Allium check finds structural problems, and allium plan lists the test obligations that the spec implies. We will use plan a lot.
+So Allium even writes the tests. Almost perfect. But it checks the tests only when an agent runs it. The same check in every build is part two. First, a demo.
 
-The second is a set of skills for Claude Code. Elicit turns a conversation into a spec. Tend edits it. Propagate turns it into tests. The others work from existing code, and check for drift.
+<!-- slide: 10 chapter="Live demo 1: specify" -->
+Demo one. We specify a tiny warehouse with Allium.
 
-<!-- slide: 15 -->
-Why does this work? Because the LLM talks back.
-
-Kris Jenkins put it like this on Developer Voices: he thought Allium was a language to drive the LLM. But really, it is a language that helps the LLM pin down its own thoughts, before it talks to us.
-
-Elicit asks sharp questions, like: when you said customer, what did you mean? Put the spec next to the code, and code that is much more complicated than its spec stands out. And allium analyse finds rules that conflict.
-
-The spec becomes the fixed point that stops the whack-a-mole loop.
-
-<!-- slide: 16 chapter="Live demo 1: specify" -->
-Time for the first demo. We specify a tiny warehouse with Allium.
-
-<!-- slide: 17 -->
-We use Claude Code with the Allium plugin, in a small Scala project. We ask the elicit skill for a spec. Then we read the spec, and ask the command line tool for the plan.
-
-The AI writes a slightly different spec every time, and that is fine.
-
-For this recording, I give all the answers in one prompt, to a headless Claude Code.
+<!-- slide: 11 -->
+We use Claude Code with the Allium plugin, in a small Scala project. For this recording, I give all the answers in one prompt, to a headless Claude Code.
 
 <!-- demo: d1-start -->
 Here is the starting point: a small Scala CLI project.
@@ -110,7 +83,7 @@ There is no spec and no test yet. We start with the intent, not with the code.
 <!-- demo: d1-elicit -->
 Now we ask the elicit skill for a spec.
 
-We tell it to ignore the Scala code, because this is about intent. We describe the warehouse in plain words. And we ask for the names Deliver and Ship, so that they match the slides.
+We tell it to ignore the Scala code, because this is about intent: the tests will come from the spec, not from the code. We describe the warehouse in plain words. And we ask for the names Deliver and Ship, so that they match the slides.
 
 Claude needs about a minute. The recording skips the wait.
 
@@ -126,31 +99,29 @@ One for the fields of the entity. One for each rule that succeeds. One for each 
 
 Each obligation has an id, named after its rule. That list is what the tests owe the spec. We commit the spec.
 
-<!-- slide: 18 chapter="4. The gap scala-allium closes" -->
-Part four. The gap that Scala Allium closes.
+<!-- slide: 12 chapter="Part 2. scala-allium" -->
+So the intent is written down, and Allium can write the tests. Part two. Scala Allium. The problem: nothing checks that the tests stay.
 
-<!-- slide: 19 -->
-The obligations are only a to-do list. Allium plan tells you which tests must exist. Then what?
+<!-- slide: 13 -->
+Propagate wrote one test per obligation. Then, next week, an agent fixes a red build by deleting a test: the commit from the start. Someone adds a precondition: a new obligation, with no test. A test is ignored, and skipped forever: it covers nothing.
 
-Propagate writes the tests, once. Next week, someone adds a precondition: a new obligation, with no test. An agent fixes a red build by deleting a test: an obligation without a test. A scenario is marked as work in progress, and skipped forever: it covers nothing.
+Propagate and witness can check this, inside an agent loop, with an LLM. You could even run witness in CI, but it is an agent run, it costs tokens, and it reads the loop's own records. A human commit, a plain S B T test, a CI run: nothing goes red.
 
-Nothing fails. The spec and the tests drift apart in silence. It is the same problem as the Markdown spec, one level down.
+That is the missing piece: the same check, as a plain, deterministic test.
 
-We need the build to enforce the plan, on every commit.
+<!-- slide: 14 -->
+That is what Scala Allium does. The gate is a test. It runs the real allium tool on the current spec, and reads the obligation tags on your tests.
 
-<!-- slide: 20 -->
-That is what Scala Allium does. The gate is a test, with no LLM in it. It runs the real allium tool, pinned by its checksum, and reads the obligation tags on your tests.
+Back to next week. An agent deletes a test: no tag, so the obligation is missing, and the build is red. Someone adds a precondition: the plan runs again on the current spec, the new obligation is missing, red. A test is ignored: only a test that runs counts, so red again.
 
-Each obligation ends in exactly one status. Covered: a test that runs carries its tag. Out of scope: listed in a data file, with a reason. Superseded: replaced by a rule in a later spec. Pending: a known gap. It is reported, but it does not fail the build. A stale pending entry does fail it.
+And a gap on purpose goes into a data file, with a reason.
 
-And missing: none of the above. Then the build fails.
+No LLM, and no agent loop. Just a test, in every build, for every author.
 
-It works with Scala 2.13 and 3.
+<!-- slide: 15 chapter="Live demo 2: capture" -->
+Demo two. Allium writes the tests, and Scala Allium keeps them.
 
-<!-- slide: 21 chapter="Live demo 2: capture" -->
-The second demo. We capture the spec in tests with Scala Allium.
-
-<!-- slide: 22 -->
+<!-- slide: 16 -->
 We add the gate, and the build goes red, because every obligation is missing.
 
 Then the AI writes tagged tests. We register them, and mark one obligation as out of scope. The build goes green.
@@ -217,32 +188,28 @@ It may change the code and the tests, but not the gate.
 <!-- demo: d2-fix-result -->
 Green again. Claude implemented the limit, and added two tagged tests: one for the new clause, one for the config default. The diff touches only the code and the tests.
 
-The spec, the code, and the tests: the AI changed two of them, and the third one held. That is the stool with three legs.
+Allium wrote the tests, and Scala Allium made sure that they stayed. The spec, the code, and the tests: the AI changed two of them, and the third one held. That is the stool with three legs.
 
-<!-- slide: 23 chapter="5. Lessons from production" -->
-Here are some lessons from a production service: an OAuth authorization server, specified and tested this way, with a dozen specs, and hundreds of obligations.
+<!-- slide: 17 chapter="Lessons from production" -->
+Some lessons from a production service: an OAuth authorization server, specified and tested this way, with a dozen specs, and hundreds of obligations.
 
 Write one spec per feature increment. A later spec can supersede older rules.
 
-The spec wins over the docs and over the code. Fix the spec first.
-
 See it red first: a new scenario must fail before the code changes, or it tests nothing.
-
-Never narrow a guarantee to match the code. Write an open question instead.
 
 And the rules for the agent live in the repository, in an agents file: change the spec first, see the new scenario fail, then change the code.
 
-<!-- slide: 24 chapter="Wrapping up" -->
+<!-- slide: 18 chapter="Wrapping up" -->
 Let's wrap up.
 
-<!-- slide: 25 -->
+<!-- slide: 19 -->
 There are trade-offs. First, can an agent still cheat? Yes, but deleting a test is no longer enough.
 
 To get green again, a cheat has to name the obligation: an empty test with the right tag, or a line in the pending file. That is a line a reviewer can spot.
 
 So guard the guard. Put code owners on the spec folder and on the gate suite, and make the gate a required check.
 
-<!-- slide: 26 -->
+<!-- slide: 20 -->
 The gate checks that a test exists, not that it is good. Review, mutation testing, or the witness skill judge the test.
 
 Failure ids count the clauses. Add new clauses at the end, or re-tag, or an old tag can sit on the wrong clause.
@@ -251,24 +218,16 @@ And a wrong spec gives wrong tests, consistently.
 
 In return, the spec, the code, and the tests stay three separate legs. And the build tells you the moment one of them is missing.
 
-<!-- slide: 27 -->
-Five takeaways.
+<!-- slide: 21 -->
+Two problems, two tools.
 
-Specify intent, not implementation, in a language precise enough to argue with.
+Allium does almost everything: the spec, its checks, the obligations, and even the tests. The LLM drafts them, and you approve them.
 
-Let the LLM draft the spec and the tests. You approve them.
-
-Allium plan turns the spec into obligations, named after the rules.
-
-Scala Allium turns that list into a failing test. Tag your tests, and add one gate suite.
-
-And make every exception explicit, with a reason.
+Scala Allium is the missing piece: every build checks that the tests stay. An obligation with no test and no reason fails the build. And every exception is explicit, with a reason.
 
 To try it, clone the repository of this talk, and run the tests of example two. It is green. Then delete one tag, and run it again. Red. It takes a minute.
 
-Velocity through clarity.
-
-<!-- slide: 28 -->
+<!-- slide: 22 -->
 Thank you.
 
 The links are on the slide. To find this talk with all its runnable examples, search GitHub for scala allium presentation.

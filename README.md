@@ -1,8 +1,12 @@
 # scala-allium-presentation
 
-A 30-minute talk about [Allium](https://juxt.github.io/allium/), the behavioural specification language by JUXT,
-and [scala-allium](https://github.com/Chili-Piper/scala-allium), which fails the build when an obligation of
-`allium plan` has no test.
+A 30-minute talk in two parts, each a problem and the tool that solves it:
+
+1. **[Allium](https://juxt.github.io/allium/)**, the behavioural specification language by JUXT.
+   Problem: your intent is written down nowhere precise. Allium writes it down as a spec, and its skills
+   even write the tests.
+2. **[scala-allium](https://github.com/Chili-Piper/scala-allium)**. Problem: nothing checks that those tests
+   stay. scala-allium fails the build when an obligation of `allium plan` has no test and no written reason.
 
 - Slides: [`SLIDES.md`](SLIDES.md) ([Marp](https://marp.app)); the PDF is an artifact of each CI run
 - Live demos: [`demos/`](demos): step-by-step scripts for the two live coding sessions (Claude Code + the Allium
