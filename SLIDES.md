@@ -62,6 +62,8 @@ The build is green. Did the code get better? Two things are missing:
 
 In demo 2, this same deletion turns the build **red**.
 
+<!-- Live: "Hands up if you have seen an agent delete, skip or weaken a test to get green. Keep it up if CI caught it." -->
+
 ---
 ## Two problems, two tools, two live demos in 28 minutes
 
@@ -71,7 +73,7 @@ In demo 2, this same deletion turns the build **red**.
 | ▶ | **Live demo 1** — specify a warehouse with Allium | 4 |
 | 2 | Nothing checks that the tests stay → **scala-allium** | 3 |
 | ▶ | **Live demo 2** — the build holds the spec | 9 |
-| | Lessons from production, wrapping up | 3 |
+| | What a save looks like, wrapping up | 3 |
 
 Demo scripts: `demos/` · all code on the slides runs: `examples/`
 
@@ -284,13 +286,18 @@ No prompt, no model, no fuzziness: an agent cannot talk the gate into green.
 <span class="small">Script: `demos/2-capture.md`. If the demo fails: recorded clips of each step, and the backup slides.</span>
 
 ---
-## In production: hundreds of obligations, each one checked in every build
+## When the gate works, nothing happens, so you never hear about it
 
-An OAuth authorization server: a dozen specs, hundreds of obligations — the gate checks all of them, in every build.
+```text
+agent deletes a test → gate: red → agent puts it back → PR: clean
+                       └─ the save: a red run on a branch, never merged
+```
 
-- **One spec per increment** — `001-…`, `002-…`; a later spec can replace older rules
-- **Red first** — a new scenario must fail before the code changes
-- **The agent's rules live in `AGENTS.md`**: spec first, see it red, then code
+- A save leaves no incident, no postmortem, no number to show
+- The stories you hear come from builds with no gate: `fix: make CI green`
+- So the demo is the evidence: the red run that nobody normally sees
+
+<span class="small">In use on an OAuth authorization server: a dozen specs, hundreds of obligations, checked in every build. Its lessons: backup slides.</span>
 
 ---
 <!-- _class: section-break -->
@@ -356,6 +363,16 @@ Dave Farley, *"The Industry Is Catching Up: The Only Way to Generate AI Code Tha
 
 # Backup slides
 ## The demo steps, with the code from `examples/`
+
+
+---
+## Lessons from production: one spec per increment, red first
+
+An OAuth authorization server: a dozen specs, hundreds of obligations — the gate checks all of them, in every build.
+
+- **One spec per increment** — `001-…`, `002-…`; a later spec can replace older rules
+- **Red first** — a new scenario must fail before the code changes
+- **The agent's rules live in `AGENTS.md`**: spec first, see it red, then code
 
 ---
 ## The five statuses of an obligation

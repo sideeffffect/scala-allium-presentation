@@ -179,4 +179,4 @@ git diff --stat
 | no network on stage | `./demos/setup.sh` downloaded everything; scala-cli works offline from its cache (`scala-cli --offline test .`) |
 | the gate passes when it should fail | `suites` is empty or lists the wrong class: the gate sees only the suites you give it |
 | step 6 takes too long | play the recorded clips `out/video/clips/d2-tend-diff.mp4` and `d2-fix-result.mp4` (made by `uv run video/build.py --record`) |
-| no time at all for step 6 | skip it; point to the `AGENTS.md` bullet on the production slide: spec first, see it red, then code |
+| no time at all for step 6 | skip it; point to the `AGENTS.md` bullet on the backup slide *Lessons from production*: spec first, see it red, then code |

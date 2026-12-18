@@ -19,9 +19,9 @@ What stops an AI agent from deleting a test, just to make the build green? This 
 It has two parts. Each starts with a problem, and then shows the tool that solves it.
 
 <!-- slide: 2 chapter="The problem in one commit" -->
-Here is a commit that an AI agent could make today. The message says: make CI green. The change deletes three lines of a test suite.
+If you use coding agents, you have seen a commit like this. The message says: make CI green. The change deletes three lines of a test suite.
 
-The build is green. But did the code get better? Two things are missing: what better means, and a build that checks it.
+Did your CI notice? No: the build is green. But did the code get better? Two things are missing: what better means, and a build that checks it.
 
 Part one is about Allium, a specification language from Juxt. You write down what better means, and the AI writes the spec, and even the tests.
 
@@ -175,7 +175,7 @@ Green. Six obligations covered, one out of scope, and none missing. The invarian
 <!-- demo: d2-break -->
 Remember the commit from the start: an agent deletes a test to get a build green. Here, we delete the test for the second precondition of Ship.
 
-Red. The gate names the spec, the obligation, and the requires clause that no test checks any more. Look higher up: the warehouse suite still passes, four tests, zero failed. Without the gate, this change is green, like the commit on slide two. Only the gate goes red. We restore the file.
+Red. The gate names the spec, the obligation, and the requires clause that no test checks any more. Look higher up: the warehouse suite still passes, four tests, zero failed. Without the gate, this change is green, like the commit on slide two. Only the gate goes red. In your project, this red run happens on a branch, and nobody hears about it. We restore the file.
 
 <!-- demo: d2-tend -->
 Now the requirements change. A single shipment may not be larger than a configurable maximum, one hundred by default.
@@ -199,14 +199,12 @@ Green again. Claude implemented the limit, and added two tagged tests: one for t
 
 Allium writes the tests. Scala Allium keeps them. The spec, the code, and the tests: the AI changed two of them, and the third one held. That is the stool with three legs.
 
-<!-- slide: 19 chapter="Lessons from production" -->
-Some lessons from a production service: an OAuth authorization server, specified and tested this way, with a dozen specs, and hundreds of obligations. The gate checks all of them, in every build.
+<!-- slide: 19 chapter="The invisible save" -->
+People ask: how many bugs did the gate catch in production? I can't give you a number. Not because it caught none. When a test works, nothing breaks, nothing gets past CI, and nobody writes it down. You only hear about tests when they are missing, like the commit on slide two.
 
-Write one spec per feature increment. A later spec can supersede older rules.
+The save is a red run on a branch. The agent puts the test back, and the pull request is clean. So the demo is the evidence: you saw the red run that nobody normally sees.
 
-See it red first: a new scenario must fail before the code changes, or it tests nothing.
-
-And the rules for the agent live in the repository, in an agents file: change the spec first, see the new scenario fail, then change the code.
+We use the gate on an OAuth authorization server: a dozen specs, hundreds of obligations, checked in every build.
 
 <!-- slide: 20 chapter="Wrapping up" -->
 Let's wrap up.
@@ -230,13 +228,15 @@ In return, the spec, the code, and the tests stay three separate legs. And the b
 <!-- slide: 23 -->
 Two problems, two tools.
 
-Allium does almost everything: the spec, its checks, the obligations, and even the tests. The LLM drafts them, and you approve them.
+Allium does almost everything: the spec, its checks, the obligations, and even the tests.
 
 Scala Allium is the missing piece: an exact unit test, with no LLM in it. An agent cannot talk it into green. An obligation with no test and no reason fails the build. And every exception is explicit, with a reason.
 
+You will rarely notice the gate. When it works, nothing happens.
+
 Allium writes the tests. Scala Allium keeps them.
 
-To try it, clone the repository of this talk, and run the tests of example two. It is green. Then delete one tag, and run it again. Red.
+To try it, run example two from the talk's repository. Green. Delete one tag, and run it again. Red.
 
 <!-- slide: 24 -->
 Thank you.
