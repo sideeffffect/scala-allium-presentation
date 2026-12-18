@@ -28,7 +28,7 @@ Part one is about Allium, a specification language from Juxt. You write down wha
 Part two is about Scala Allium, a small library. It makes the build fail when one of those tests goes missing. In the second demo, you will see this same deletion turn the build red.
 
 <!-- slide: 4 chapter="Part 1. Allium" -->
-Part one. Allium. The problem: your intent is written down nowhere precise.
+Part one. Allium. The problem: with no precise intent, the tests agree with the code's bugs.
 
 <!-- slide: 5 -->
 Here is the problem, in a small example. It is made up, but you have seen this.
@@ -63,7 +63,7 @@ There is no HTTP here, no tables, no classes. Only behaviour.
 <!-- slide: 9 -->
 And Allium does almost everything by itself.
 
-The elicit skill turns a conversation into a spec. Allium check and allium analyse find problems in the spec. Allium plan lists the tests that the spec needs: the obligations. The propagate skill writes those tests. Weed finds drift between the spec and the code. And witness checks that an agent's loop really converged, and that no test was weakened.
+The elicit skill turns a conversation into a spec. Allium check and allium analyse find problems in the spec. Allium plan lists the tests that the spec needs: the obligations. The propagate skill writes those tests. Weed finds drift between the spec and the code. And after an agent loop, witness checks that the loop did not cheat.
 
 So Allium even writes the tests, from the spec. First, a demo.
 
@@ -103,9 +103,9 @@ One for the fields of the entity. One for each rule that succeeds. One for each 
 Each obligation has an id, named after its rule. Look at rule failure Ship 2: you can't ship more than you have. That is the sentence the prose lost on slide five. Now it is an obligation, and its test will come from the spec, not from the code. That list is what the tests owe the spec. We commit the spec.
 
 <!-- slide: 12 -->
-So Allium does almost everything. The intent is written down precisely. The spec is checked. The tests it needs are named, and written from the spec. Almost perfect.
+Back to Allium's table. Every row is done: the spec, its checks, the obligations, even the tests, written from the spec. Almost perfect.
 
-One piece is missing: a check, in every build, that those tests are still there.
+But witness checks one agent loop's run. Nothing checks every commit. So one row is missing: in every build, are the tests still there?
 
 <!-- slide: 13 chapter="Part 2. scala-allium" -->
 Part two. Scala Allium. The problem: nothing checks that the tests stay.
@@ -113,7 +113,7 @@ Part two. Scala Allium. The problem: nothing checks that the tests stay.
 <!-- slide: 14 -->
 Propagate wrote one test per obligation. Then, next week, an agent fixes a red build by deleting a test: the commit from the start. Someone adds a precondition: a new obligation, with no test. A test is ignored, and skipped forever: it covers nothing.
 
-Propagate fills the gaps when it runs. Witness checks an agent loop's run against that loop's own records. You could even run witness in CI. But it does not plan the current spec again, and it needs a loop run. A human commit, a plain S B T test, a CI run: nothing goes red.
+Allium checks the tests when an agent runs it. A plain commit, an S B T test, a CI run: nothing goes red.
 
 That is the missing piece: the same check on the repository itself, in every build.
 
@@ -174,7 +174,7 @@ Green. Six obligations covered, one out of scope, and none missing. The invarian
 <!-- demo: d2-break -->
 Remember the commit from the start: an agent deletes a test to get a build green. Here, we delete the test for the second precondition of Ship.
 
-Red. The gate names the spec, the obligation, and the requires clause that no test checks any more. Look one line up: the warehouse suite still passes, four tests, zero failed. Without the gate, this change is green, like the commit on slide two. Only the gate goes red. We restore the file.
+Red. The gate names the spec, the obligation, and the requires clause that no test checks any more. Look higher up: the warehouse suite still passes, four tests, zero failed. Without the gate, this change is green, like the commit on slide two. Only the gate goes red. We restore the file.
 
 <!-- demo: d2-tend -->
 Now the requirements change. A single shipment may not be larger than a configurable maximum, one hundred by default.
@@ -196,7 +196,7 @@ It may change the code and the tests, but not the gate.
 <!-- demo: d2-fix-result -->
 Green again. Claude implemented the limit, and added two tagged tests: one for the new clause, one for the config default. The diff touches only the code and the tests.
 
-Allium wrote the tests, and Scala Allium made sure that they stayed. The spec, the code, and the tests: the AI changed two of them, and the third one held. That is the stool with three legs.
+Allium writes the tests. Scala Allium keeps them. The spec, the code, and the tests: the AI changed two of them, and the third one held. That is the stool with three legs.
 
 <!-- slide: 18 chapter="Lessons from production" -->
 Some lessons from a production service: an OAuth authorization server, specified and tested this way, with a dozen specs, and hundreds of obligations. The gate checks all of them, in every build.
@@ -231,9 +231,11 @@ Two problems, two tools.
 
 Allium does almost everything: the spec, its checks, the obligations, and even the tests. The LLM drafts them, and you approve them.
 
-Scala Allium is the missing piece: every build checks that the tests stay. An obligation with no test and no reason fails the build. And every exception is explicit, with a reason.
+Scala Allium is the missing piece. An obligation with no test and no reason fails the build. And every exception is explicit, with a reason.
 
-To try it, clone the repository of this talk, and run the tests of example two. It is green. Then delete one tag, and run it again. Red. It takes a minute.
+Allium writes the tests. Scala Allium keeps them.
+
+To try it, clone the repository of this talk, and run the tests of example two. It is green. Then delete one tag, and run it again. Red.
 
 <!-- slide: 23 -->
 Thank you.

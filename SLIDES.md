@@ -37,7 +37,7 @@ style: |
 
 ## Specs that the build can hold you to
 
-**Allium** writes down the intent, and even the tests · **scala-allium** keeps the tests in place
+**Allium writes the tests. scala-allium keeps them.**
 
 <br>
 
@@ -60,14 +60,14 @@ The build is green. Did the code get better? Two things are missing:
 **Part 1 — Allium:** write down what "better" means. The AI writes the spec *and* the tests.
 **Part 2 — scala-allium:** the build fails when one of those tests goes missing.
 
-In demo 2, deleting the only test of an obligation turns the build **red**.
+In demo 2, this same deletion turns the build **red**.
 
 ---
 ## Two problems, two tools, two live demos in 28 minutes
 
 | | Problem → tool | min |
 |---|---|---|
-| 1 | Your intent is written down nowhere precise → **Allium** | 9 |
+| 1 | No precise intent, so the tests agree with the code's bugs → **Allium** | 9 |
 | ▶ | **Live demo 1** — specify a warehouse with Allium | 4 |
 | 2 | Nothing checks that the tests stay → **scala-allium** | 3 |
 | ▶ | **Live demo 2** — the build holds the spec | 9 |
@@ -79,7 +79,7 @@ Demo scripts: `demos/` · all code on the slides runs: `examples/`
 <!-- _class: section-break -->
 
 # Part 1 · Allium
-## Problem: your intent is written down nowhere precise
+## Problem: no precise intent, so the tests agree with the code's bugs
 
 ---
 ## A prose spec says "never ship more than we have"; nothing checks it
@@ -174,7 +174,7 @@ invariant NonNegativeStock {
 | list the tests the spec needs | `allium plan` → **obligations** |
 | write those tests — from the spec, not the code | `/propagate` |
 | find spec ↔ code drift | `/weed` |
-| after an agent loop: tests pass, none weakened | `/witness` — against that loop's ledger |
+| after an agent loop: did it cheat? | `/witness` — that loop's run only |
 
 <span class="small">CLI: `brew tap juxt/allium && brew install allium`<br>Claude Code: `/plugin marketplace add juxt/claude-plugins`, then `/plugin install allium`</span>
 
@@ -200,15 +200,17 @@ Claude Code + the Allium plugin, in a small Scala project (`demos/start`)
 <span class="small">Script: `demos/1-specify.md`. The AI writes a different spec each time — that's fine. `/propagate` writes the tests in demo 2.</span>
 
 ---
-## Allium does almost everything — one piece is missing
+## Allium is almost perfect — one piece is missing
 
-| | Allium |
+| Step | Allium |
 |---|---|
-| ✓ the intent, written down precisely | `/elicit` |
-| ✓ the spec, checked | `allium check` · `allium analyse` |
-| ✓ the tests the spec needs, named | `allium plan` |
-| ✓ those tests, written from the spec | `/propagate` |
-| ✗ **a check, in every build, that the tests are still there** | — |
+| ✓ intent → spec | `/elicit` (or `/distill` from existing code) |
+| ✓ check the spec | `allium check` · `allium analyse` |
+| ✓ list the tests the spec needs | `allium plan` → **obligations** |
+| ✓ write those tests — from the spec, not the code | `/propagate` |
+| ✓ find spec ↔ code drift | `/weed` |
+| ✓ after an agent loop: did it cheat? | `/witness` — that loop's run only |
+| ✗ **every commit, every build: are the tests still there?** | — |
 
 ---
 <!-- _class: section-break -->
@@ -225,24 +227,25 @@ Claude Code + the Allium plugin, in a small Scala project (`demos/start`)
 - someone adds a `requires:` clause → a new obligation, no test
 - a test gets `.ignore` and is skipped forever → it covers nothing
 
-`/propagate` fills gaps when it runs. `/witness` checks a loop's run against that loop's ledger.
-Neither re-plans the current spec. A plain commit, `sbt test`, a CI run: **nothing goes red**.
+Allium checks the tests when an agent runs it.
+A plain commit, `sbt test`, a CI run: **nothing goes red**.
 
 > The missing piece: the same check on the repository itself, in every build.
 
 ---
 ## scala-allium: an obligation with no test and no reason fails the build
 
-> **The gate is a test.** It runs `allium plan` (a pinned, checksummed CLI) and reads the tags `obligation:<id>` on your tests — the *markers*.
+> **The gate is a test.** It runs `allium plan` (a pinned, checksummed CLI) and reads the tags `obligation:<id>` on your tests.
 
 | Next week… | The gate |
 |---|---|
-| an agent deletes a test | no marker → **missing** → red |
+| an agent deletes a test | no tag → **missing** → red |
 | someone adds a `requires:` | plan re-run on the current spec → a new obligation **missing** → red |
 | a test gets `.ignore` | an ignored test covers nothing → red |
 | a gap is on purpose | `out-of-scope.json` or `pending.json`, with a reason |
 
-No LLM, no agent loop: a plain test in every build (`sbt test`, `scala-cli test`), for every author.
+No LLM, no agent loop: a plain test in every build (`sbt test`, `scala-cli test`).
+**Allium writes the tests. scala-allium keeps them.**
 
 <span class="small">Scala 2.13 and 3 · on Maven Central as `com.chilipiper::allium-*` (0.1.1)</span>
 
@@ -267,7 +270,7 @@ No LLM, no agent loop: a plain test in every build (`sbt test`, `scala-cli test`
 <span class="small">Script: `demos/2-capture.md`. If the demo fails: recorded clips of each step, and the backup slides.</span>
 
 ---
-## In production: specs grow in increments, and every new test is seen red first
+## In production: hundreds of obligations, each one checked in every build
 
 An OAuth authorization server: a dozen specs, hundreds of obligations — the gate checks all of them, in every build.
 
@@ -305,7 +308,7 @@ test("x".tag(obligation("rule-failure.Ship.2"))) {}  // empty, but "covered"
 In return: spec, code and tests stay **three separate legs**.
 
 ---
-## Takeaways: Allium writes the spec and the tests; scala-allium keeps the tests there
+## Takeaways: Allium writes the tests. scala-allium keeps them.
 
 **Allium** — almost everything: the spec, its checks, the obligations, even the tests
 
