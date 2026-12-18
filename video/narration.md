@@ -122,7 +122,7 @@ That is what Scala Allium does. The gate is a test. It plans the current spec, a
 
 Back to next week. An agent deletes a test: no tag, so the obligation is missing, and the build is red. Someone adds a precondition: the plan runs again on the current spec, the new obligation is missing, red. A test is ignored: an ignored test covers nothing, so red again.
 
-And a gap on purpose goes into a data file, with a reason.
+A gap on purpose needs a written reason.
 
 No LLM, no agent loop: a test in every build. A stool's third leg holds only if something checks it. With Allium alone, that is an LLM. With Scala Allium, it is the build.
 
